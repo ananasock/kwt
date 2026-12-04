@@ -66,7 +66,7 @@ fridge north corner 3.1 blocks north, the hall wall corner 2.4 blocks north. Com
 - The pendant lamp was triangulated from frames 3 and 4: it hangs at x 6, z 36, about 46 px up.
 - North wall: wooden blinds across the whole wall (y 2..48), a pale header (48..52), a beam (52..56).
 - Sofa: back's west face at x 27, z 10..49 (39 wide), seat top 10, back top 19.3, arms 18 and
-  shorter than the seat. The character sits at x 38, z 31.8.
+  shorter than the seat. The seated character's hip position varies with the shot.
 - A terraced blanket heap wraps the sofa's south-east corner (top about 15 px); a small one lies
   on the seat's north end.
 - Yellow rug from the sofa front (x 47) east, south edge at z 57.5.
@@ -85,6 +85,13 @@ most of the console.
 The three sitting frames show three different poses (`sit3` slouched back with the bucket between
 the thighs, `sit4` hunched over the bucket, `sit2` turned to the south-east leaning forward), so
 each shot switches the pose.
+
+The figure fit holds those cameras fixed. In original frame pixels (origin at top left), useful
+checks are the top rear corner of the head at about (960, 67) and the start of the near shoulder
+at (721, 426) in frame 2. In frame 3 the screen-right hand tips up beside the bucket, with its
+front lower edge from about (734, 613) to (856, 605). In frame 4 the near shoulder breaks the
+outline at (683, 367) and the raised cuff reaches (787, 365). These are silhouette landmarks,
+not whole-image similarity scores.
 
 ## Lighting
 

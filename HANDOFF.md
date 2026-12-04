@@ -28,19 +28,19 @@ and the headless render of that preset is compared against the frame.
 | frame | state |
 |---|---|
 | frame1 bedroom | Full room, standing figure, desk and chair, window, rug, snack pile and clutter. Camera roll is fitted; the shape of the draped clothing and contact lighting are approximate. |
-| frame2 over the shoulder | The camera now clears the sofa back; the TV, shelf reflection and turned head are visible. The foreground is sharper than the reference. |
-| frame3 close-up on the sofa | Head, wrists and striped bucket fitted in the close-up. The face and chips still have flatter shading than the original. |
-| frame4 through the doorway | Camera and scene in place, including spaced blind slats. The hunched pose and kitchen lighting are still approximate. |
+| frame2 over the shoulder | The head corner, cheek, shoulder and sweater band are fitted together with the TV camera held fixed. Foreground focus and console lighting still need a client comparison. |
+| frame3 close-up on the sofa | The stepped glasses, cuffs, upturned hand and folded chips have been refitted. Contact shadows from the bucket onto the wrists are still missing. |
+| frame4 through the doorway | The lowered head, shoulder and raised forearm follow the doorway profile. The kitchen floor still lacks the directional light in the reference. |
 
-The [comparison sheet](docs/reference-check.webp) shows the reference (left) and real client
-capture (right), both at original exposure. To reproduce: `tools/render.sh all`, then
+The [comparison sheet](docs/reference-check.webp) shows the **checkpoint 4** client renders, before
+the latest figure pass. To compare the current models in-game: `tools/render.sh all`, then
 `python3 tools/compare.py frame1 frame2 frame3 frame4 --mode pair --gamma 1`.
 
 ## Next steps, most valuable first
 
-1. Refine directional light and contact shadows: the chair cloth in frame 1, kitchen floor in
+1. Render checkpoint 5 at the original exposure before changing the cameras or poses again.
+2. Refine directional light and contact shadows: the chair cloth in frame 1, kitchen floor in
    frame 4, and face and bucket in frame 3 are useful comparison regions.
-2. Refine the silhouette of the hunched figure in frame 4 and the foreground shoulder in frame 2.
 3. Per-prop polish from zoomed crops (`tools/crop.py`): hood folds, fridge rack, counter clutter,
    blanket heaps and the hall rack.
 4. Optional: a post-processing grade (vignette, desaturation) switched on with the shots.
@@ -58,3 +58,7 @@ capture (right), both at original exposure. To reproduce: `tools/render.sh all`,
   verified after these changes.
 - **4 — four shots.** Added the bedroom and standing pose; refitted the TV shot, seated close-up,
   and bucket; modeled the blind slats and outside view. All four presets now render in-game.
+- **5 — seated figure.** Refit the three seated poses against reference corners and sleeve seams;
+  revised the glasses, skin, sweater and snack bucket. Built the jar and checked the posed models
+  with Minecraft's model baker. The latest silhouette checks are camera projections, not client
+  captures; the four-shot in-game comparison is still pending.

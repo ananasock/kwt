@@ -11,7 +11,6 @@ from . import mats as M
 from .core import Img, Prop, Solid, Tile
 
 BUCKET_WHITE = Solid("#cfc6ae")
-CHIP = [Solid("#e48412"), Solid("#f0a028"), Solid("#cd690a"), Solid("#fabe46")]
 
 
 def pix(rows, palette):
@@ -44,6 +43,39 @@ def mound(p, x0, y0, z0, top, mat, support=None):
 
 # --------------------------------------------------------------------------- small props
 
+def _bucket_filling(p, rim):
+    # The crumb bed follows the inside of the octagon, so it can't poke through the lip.
+    spans = (1.14, 1.68, 2.18, 2.56, 2.56, 2.56, 2.56, 2.18, 1.68, 1.14)
+    for j, span in enumerate(spans):
+        z = 8 + (j - 5) * 0.51
+        p.box(8 - span, rim - 0.5, z, 8 + span, rim + 0.06, z + 0.51, "#ab530b", skip=("down",))
+
+    # Two tilted facets meet at each ridge. The dark edges remain visible between flakes.
+    chips = (
+        (-1.55, -1.48, .51, 1.48, 1.43, "z", 1), (0.08, -1.82, .40, 1.75, 1.31, "y", 0),
+        (1.55, -1.35, .60, 1.46, 1.51, "y", 2), (-1.98, -.16, .39, 1.12, 1.64, "x", 0),
+        (-.68, -.62, .84, 1.85, 1.26, "y", 2), (.87, -.47, .93, 1.40, 1.65, "z", 0),
+        (1.95, .04, .51, 1.02, 1.55, "x", 1), (-1.53, 1.12, .65, 1.49, 1.58, "z", 0),
+        (-.20, .75, 1.14, 1.82, 1.32, "y", 1), (1.27, 1.33, .79, 1.72, 1.48, "x", 2),
+        (-.42, 1.88, .62, 1.59, 1.18, "x", 0),
+    )
+    colours = (("#ffa719", "#e47d0c", "#a74708"), ("#f5b444", "#d77a18", "#9b480e"),
+               ("#ff9820", "#dd6906", "#ad4e08"))
+    for x, z, rise, w, d, axis, colour in chips:
+        x, y, z = 8 + x, rim + rise, 8 + z
+        light, amber, crust = colours[colour]
+        if axis == "y":
+            turn = ("y", (22.5, -22.5, 45)[colour], (x, y, z))
+            p.box(x - w*.5, y - .22, z - d*.42, x + w*.5, y, z + d*.12, crust, up=light, rot=turn)
+            p.box(x - w*.36, y - .28, z + d*.12, x + w*.43, y - .08, z + d*.5, crust, up=amber, rot=turn)
+            continue
+        for side, top in ((-1, light), (1, amber)):
+            x1, x2 = (x - w/2, x + w/2) if axis == "x" else sorted((x, x + side*w/2))
+            z1, z2 = (z - d/2, z + d/2) if axis == "z" else sorted((z, z + side*d/2))
+            tilt = 22.5 * side * (1 if axis == "x" else -1)
+            p.box(x1, y - 0.18, z1, x2, y, z2, crust, up=top, rot=(axis, tilt, (x, y, z)))
+
+
 def bucket(name="bucket", chips=True, striped=False):
     """Small tapered paper bucket, octagonal: white axis faces, red diagonal faces.
     Stands on y=2 with its axis at x=z=8 (centre of a cell). ~6 px tall, 4 px base, 5.6 px top."""
@@ -51,16 +83,19 @@ def bucket(name="bucket", chips=True, striped=False):
     n = 12
     y0, h = 2.0, 5.6
 
-    def ring(a, ya, yb, thickness, straight, diagonal, lip=None):
+    def ring(a, ya, yb, thickness, straight, diagonal, lip=None, front=None):
         # Four cardinal walls plus their 45-degree copies form a hollow octagon.
         b = a * (math.sqrt(2) - 1) + 0.02
         for angle, material in ((0, straight), (45, diagonal)):
             rot = ("y", angle, (8, ya, 8)) if angle else None
             for x1, z1, x2, z2 in ((-b, -a, b, -a + thickness), (-b, a - thickness, b, a),
                                     (-a, -b, -a + thickness, b), (a - thickness, -b, a, b)):
-                p.box(8 + x1, ya, 8 + z1, 8 + x2, yb, 8 + z2, material, up=lip or material,
-                      rot=rot, shade=False)
+                north = front if front is not None and angle == 0 and z1 == -a else material
+                p.box(8 + x1, ya, 8 + z1, 8 + x2, yb, 8 + z2, material, north=north,
+                      up=lip or material, rot=rot, shade=False)
 
+    paper = ("ammmaa", "aammmm", "aammmm", "aammmm", "aabmmm", "aabbbm",
+             "aabbbm", "aabbbb", "abbbbb", "abbbbb", "abbbbb", "aaaaaa")
     for i in range(n):
         ya, yb = y0 + h * i / n, y0 + h * (i + 1) / n
         a = 2.0 + 0.8 * (i + 0.5) / n
@@ -68,25 +103,17 @@ def bucket(name="bucket", chips=True, striped=False):
         red = Solid(tuple(v + i for v in (143, 31, 20)))
         if i == 0:
             red = side
-        ring(a, ya, yb, 0.19, red if striped else side, side if striped else red)
+        front = None
+        if chips and not striped:
+            front = pix([paper[i]], {"a": "#ad9c80", "m": "#998a70", "b": "#8c7f67"})
+        ring(a, ya, yb, 0.19, red if striped else side, side if striped else red, front=front)
     p.box(6.4, y0, 6.4, 9.6, y0 + 0.25, 9.6, BUCKET_WHITE)
     yr = y0 + h - 0.35
     ring(3.05, yr, yr + 0.6, 0.41, BUCKET_WHITE, BUCKET_WHITE, lip=Solid("#e3d6bd"))
     if not striped:
         p.box(7.03, y0 + 0.4, 5.80, 8.97, y0 + 0.91, 5.90, "#191a16")
     if chips:
-        fill_y = yr + 0.2
-        p.box(8 - 2.2, fill_y - 0.6, 8 - 2.2, 8 + 2.2, fill_y + 0.25, 8 + 2.2, CHIP[2], down=None)
-        rng = np.random.default_rng(7)
-        for k in range(22):
-            ang, rad = rng.uniform(0, 2 * math.pi), rng.uniform(0, 2.1)
-            cx, cz = rad * math.cos(ang), rad * math.sin(ang)
-            w, d, t = rng.uniform(1.0, 1.9), rng.uniform(0.7, 1.3), rng.uniform(0.22, 0.34)
-            lift = fill_y + 0.2 + rng.uniform(0.0, 1.0) * (1 - rad / 2.6)
-            axis = "xzy"[k % 3]
-            angle = [22.5, -22.5, 45, -45][int(rng.integers(4))]
-            p.box(8 + cx - w / 2, lift, 8 + cz - d / 2, 8 + cx + w / 2, lift + t, 8 + cz + d / 2,
-                  CHIP[int(rng.integers(len(CHIP)))], rot=(axis, angle))
+        _bucket_filling(p, yr + 0.6)
     return p
 
 

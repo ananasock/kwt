@@ -12,7 +12,6 @@ HAIR = (62, 38, 14)
 HAIR_DK = (44, 26, 8)
 HAIR_LT = (92, 60, 24)
 SKIN = (232, 186, 122)
-SKIN_LT = (240, 202, 146)
 SKIN_DK = (204, 152, 96)
 CREAM = (178, 156, 114)
 CREAM_DK = (160, 138, 98)
@@ -25,8 +24,6 @@ PANTS = (26, 24, 20)
 PANTS_LT = (44, 42, 38)
 PANTS_DK = (13, 12, 10)
 GLASS = (9, 9, 10)
-LENS = (230, 200, 158)
-LENS_DK = (204, 176, 138)
 
 
 def img(rows):
@@ -44,34 +41,37 @@ def hair_patch(w, h, seed):
 def head():
     p = Prop("actor_head", hidden=True, collide=False, label="Actor Head")
     top = hair_patch(8, 8, 11)
-    back = hair_patch(8, 8, 12)
-    left = hair_patch(8, 8, 13)
-    right = hair_patch(8, 8, 14)
+
+    def cropped_hair(seed):
+        # The light catches the crown; the last two rows sit in the shadow of the cut.
+        gains = (1.20, 1.45, 1.55, 1.50, 1.38, 1.06, 0.77, 0.62)
+        return [[tuple(round(c * gain) for c in pixel) for pixel in row]
+                for row, gain in zip(hair_patch(8, 8, seed), gains)]
+
+    back, left, right = (cropped_hair(seed) for seed in (12, 13, 14))
     # Sideburn area: skin toward the face on the lower rows (frame 2 shows cheek and ear).
     # Seen from outside, the west face runs front-to-back left to right, the east face the reverse.
     for r in (5, 6, 7):
         left[r][0] = left[r][1] = SKIN_DK
         right[r][7] = right[r][6] = SKIN_DK
-    front = hair_patch(8, 4, 15)
-    front[3][2] = SKIN_LT
-    front.append([SKIN] * 8)  # behind the glasses bar
-    front.append([SKIN, SKIN, SKIN, SKIN_DK, SKIN_DK, SKIN, SKIN, SKIN])
-    front.append([SKIN, SKIN, SKIN, SKIN_LT, SKIN_LT, SKIN, SKIN, SKIN])
-    front.append([SKIN, SKIN_LT, SKIN_LT, SKIN_LT, SKIN_LT, SKIN_LT, SKIN_LT, SKIN])
+    palette = dict(d=HAIR_DK, m=HAIR, h=HAIR_LT, s=(187, 123, 73), e=(201, 137, 78),
+                   t=(225, 169, 104), c=SKIN, l=(240, 197, 137))
+    fringe = ("mddmhmdd", "mdmhhmdd", "hmddhhmm", "mmsmddhm", "mdmsmdmm",
+              "ssettess", "ettcclte", "etlcllce")
+    front = [[palette[c] for c in row] for row in fringe]
     p.box(4, 4, 4, 12, 12, 12, north=img(front), south=img(back), east=img(right), west=img(left),
           up=img(top), down=Solid(SKIN_DK))
-    g, lens, lens_dk = Solid(GLASS), Solid(LENS), Solid(LENS_DK)
-    z0, z1 = 3.3, 4.0
-    # Browline glasses: two top bars, a low bridge, pale lenses, temples along the head.
-    p.box(8.9, 7, z0, 12.6, 8.1, z1, g)
-    p.box(3.4, 7, z0, 7.1, 8.1, z1, g)
-    p.box(7.0, 6, z0, 9.0, 7.1, z1, g)
-    p.box(9.0, 5, 3.5, 11.2, 7, z1, lens, skip=("south",))
-    p.box(4.8, 5, 3.5, 7.0, 7, z1, lens, skip=("south",))
-    p.box(9.0, 6.1, 3.45, 9.9, 7, 3.5, lens_dk, skip=("south",))
-    p.box(6.1, 6.1, 3.45, 7.0, 7, 3.5, lens_dk, skip=("south",))
-    p.box(12, 7, z1, 12.6, 8.1, 9.5, g)
-    p.box(3.4, 7, z1, 4, 8.1, 9.5, g)
+    g = Solid(GLASS)
+    ivory, smoked, reflected = (234, 222, 195), (184, 171, 146), (231, 201, 163)
+    p.box(7, 6, 3.70, 9, 7, 4, g)
+    for x1, x2, upper in ((5, 7, (smoked, ivory)), (9, 11, (ivory, smoked))):
+        p.box(x1, 7, 3.70, x2, 8, 4, g)
+        p.box(x1, 5, 3.78, x2, 7, 4, reflected,
+              north=img([upper, (reflected, reflected)]), skip=("south",))
+    # The hinges step down one skin pixel and end just ahead of the ear.
+    for x1, x2, side1, side2 in ((3.72, 5, 3.72, 4), (11, 12.28, 12, 12.28)):
+        p.box(x1, 6, 3.70, x2, 7, 4, g)
+        p.box(side1, 6, 4, side2, 7, 5.95, g)
     return p
 
 
@@ -90,13 +90,17 @@ def sweater_rows(w, pattern):
     return rows
 
 
-def body():
+def body(seated=False):
     p = Prop("actor_body", hidden=True, collide=False, label="Actor Body")
     front_pat = {(1, 3), (5, 3), (3, 4), (7, 4), (0, 5), (4, 5), (2, 6), (6, 6)}
     back_pat = {(1, 3), (6, 3), (3, 4), (5, 5), (1, 5), (4, 6), (7, 6)}
     front = sweater_rows(8, front_pat)
     front[0] = [CREAM, CREAM, COLLAR, SKIN, SKIN, COLLAR, CREAM, CREAM]
     front[1] = [CREAM, CREAM, CREAM, COLLAR, COLLAR, CREAM, CREAM, CREAM]
+    if seated:
+        front[1] = front[0]
+        front[2] = [CREAM_DK, CREAM, CREAM, CREAM, CREAM, CREAM, CREAM, CREAM_DK]
+        front[3] = [RED, CREAM, RED, RED, CREAM, RED, RED, RED]
     back = sweater_rows(8, back_pat)
     back[2][4] = WHITE
     side = sweater_rows(4, {(1, 3), (3, 4), (0, 5), (2, 6)})
@@ -105,7 +109,7 @@ def body():
     return p
 
 
-def arm_rows():
+def arm_rows(seated=False):
     rows = []
     for r in range(12):
         if r in (0, 1):
@@ -118,6 +122,12 @@ def arm_rows():
             rows.append([SKIN] * 4)
         else:
             rows.append([CREAM if (c + r) % 3 else CREAM_DK for c in range(4)])
+    if seated:
+        rows[3:6] = [[NAVY, NAVY, WHITE, NAVY], [NAVY_DK, WHITE, NAVY, NAVY],
+                     [NAVY, NAVY, WHITE, NAVY_DK]]
+        rows[7:10] = [[CREAM_DK, CREAM_DK, CREAM, CREAM], [CREAM_DK, CREAM, CREAM, CREAM],
+                      [CREAM_DK, CREAM, CREAM, CREAM]]
+        rows[10] = [(190, 169, 133)] + [(205, 184, 148)] * 3
     return rows
 
 
@@ -147,13 +157,13 @@ def leg_rows():
 class Actor:
     """Poseable figure. Root: feet centre on the ground, facing -z; yaw > 0 turns to its left."""
 
-    def __init__(self):
-        arm, leg = arm_rows(), leg_rows()
+    def __init__(self, *, seated=False):
+        arm, leg = arm_rows(seated), leg_rows()
         self.head = head()
-        self.body = body()
+        self.body = body(seated)
         # Upper segments hang from y=14 down to 8, lower segments from 8 down to 2.
         self.upper_arm = limb("actor_upper_arm", arm, CREAM, CREAM_DK, 0, 6)
-        self.lower_arm = limb("actor_lower_arm", arm, CREAM_DK, SKIN, 6, 12)
+        self.lower_arm = limb("actor_lower_arm", arm, CREAM_DK, SKIN_DK if seated else SKIN, 6, 12)
         self.upper_leg = limb("actor_upper_leg", leg, PANTS, PANTS, 0, 6)
         self.lower_leg = limb("actor_lower_leg", leg, PANTS, PANTS_DK, 6, 12)
 

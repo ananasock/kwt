@@ -25,7 +25,6 @@ SOUTH_T = 16  # thickness of the wall between living room and hall
 
 SOFA_X0, SOFA_Z0, SOFA_W = 27, 10, 39
 SEAT_TOP, SEAT_FRONT = 10, SOFA_X0 + 18
-HIP_Y = SEAT_TOP + 0.8  # sunk into the cushion
 WIN = (14, 6, 78, 48)  # window opening behind the blinds: x1, y1, x2, y2
 # Entity lighting for the living room shots: key from the TV, weak fill from above.
 TV_KEY = dict(key=(1.0, 0.3, 0.08), fill=(-0.1, 0.45, 0.0))
@@ -143,28 +142,28 @@ def living_room(scene):
 
 
 def poses(scene):
-    actor = Actor()
+    actor = Actor(seated=True)
     bucket = P.bucket()
     # Frame 3: the wrist and rim outlines constrain the arms independently of the head.
-    actor.pose(scene, "sit3", (36.06, 0, 32.36), yaw=-90, hip=9,
-               body=(22.3, 0.6, 0), head=(-18.5, 1, 2.3),
-               arm_r=(-26.5, 22.3, -4), fore_r=(19.7, -0.7, 4.5),
-               arm_l=(-32.6, -15.7, -9), fore_l=(30.4, -4.2, 10),
+    actor.pose(scene, "sit3", (36.06, 0, 32.36), yaw=-90, hip=9.77,
+               body=(36.9, 2.6, 1.6), head=(-39.5, -3.2, 3.4), neck_offset=(0.31, -0.2, -2.21),
+               arm_r=(-29.9, -10.7, 12.4), fore_r=(4.6, 17.6, -1.5),
+               arm_l=(-15.2, 12, -19.9), fore_l=(39.5, -38.6, 10.4),
                leg_r=(88, 0, 10), leg_l=(88, 0, -10), shin_r=(-88, 0, 0), shin_l=(-88, 0, 0),
-               extras=[(bucket, "root", mat_t(-0.66, 9.68, -1.94) @ mat_s(1.11, 0.84, 1.11)
+               extras=[(bucket, "root", mat_t(-0.66, 9.86, -1.94) @ mat_s(1.11, 0.84, 1.11)
                         @ mat_t(-8, 0, -8))], bright=(15, 0))
     # In the doorway profile the near forearm is up and the bucket tips out past the elbow.
-    actor.pose(scene, "sit4", (39.2, 0, 30), yaw=-82, hip=9.3,
-               body=(-13.9, 0, 0), head=(-2.3, 6.9, -5),
-               arm_r=(36, 0, -1), fore_r=(117.4, 2, -4), arm_l=(28, -6, -10), fore_l=(51, -9, -8),
+    actor.pose(scene, "sit4", (38.81, 0, 29.19), yaw=-83.2, hip=7.51,
+               body=(-12.1, -3.9, 5.7), head=(-1.7, 5.1, 17.6),
+               arm_r=(55.8, -9.8, 10.1), fore_r=(88.6, -2.1, 0.3), arm_l=(28, -6, -10), fore_l=(51, -9, -8),
                leg_r=(91, 0, 9), leg_l=(91, 0, -9), shin_r=(-76, 0, 0), shin_l=(-78, 0, 0),
                bright=(14, 2))
     scene.display(bucket, mat_t(45.74, 9, 36.07) @ mat_r("y", -60.4) @ mat_r("x", -12.9)
                   @ mat_s(1.07, 0.9, 1.07) @ mat_t(-8, 0, -8), group="sit4", bright=(15, 2))
     # Frame 2: the rear of the head fills the right third, with one glasses temple in profile.
-    actor.pose(scene, "sit2", (38.6, 0, 35.03), yaw=-118.45, hip=HIP_Y,
-               body=(-55.15, 0, 0), head=(49.6, 26.6, 22.2), neck_offset=(0.13, 1.29, 0.44),
-               arm_r=(22, 0, 4), fore_r=(30, 0, -10), arm_l=(20, 0, -8), fore_l=(30, 0, 0),
+    actor.pose(scene, "sit2", (38.5, 0, 37.45), yaw=-116.1, hip=8.42,
+               body=(-38.1, 4.2, 0.7), head=(32.4, 26, 14.2), neck_offset=(-0.49, 1.68, -1.01),
+               arm_r=(22, 0, 4), fore_r=(30, 0, -10), arm_l=(54.1, -19.1, -21.8), fore_l=(30, 0, 0),
                leg_r=(88, 0, 10), leg_l=(88, 0, -10), shin_r=(-90, 0, 0), shin_l=(-90, 0, 0),
                bright=(12, 2))
 

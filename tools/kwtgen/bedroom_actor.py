@@ -25,12 +25,9 @@ def stand(scene, ox, oz):
     palette = dict(m=(70, 48, 26), h=(79, 54, 29), l=(86, 61, 35), d=(43, 28, 13), s=A.SKIN_DK)
     actor.head.boxes[0].faces["east"].mat = pix(hair, palette)
     actor.head.boxes[0].faces["south"].mat = pix([row.replace("s", "d") for row in hair], palette)
-    # From this side the glasses have a low, two-pixel temple in front of the ear.
+    # The standing shot shows the hinges slightly lower on the cheek.
     for i in range(1, len(actor.head.boxes)):
-        box = actor.head.boxes[i].moved((0, -1.6, 0))
-        if box.b[2] > 9:
-            box.b[2] = 5.95
-        actor.head.boxes[i] = box
+        actor.head.boxes[i] = actor.head.boxes[i].moved((0, -0.6, 0))
 
     for part in vars(actor).values():
         part.name = "bedroom_" + part.name
