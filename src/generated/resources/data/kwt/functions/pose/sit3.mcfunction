@@ -1,3 +1,4 @@
+kill @e[tag=kwt_stand]
 kill @e[tag=kwt_sit3]
 kill @e[tag=kwt_sit4]
 kill @e[tag=kwt_sit2]
