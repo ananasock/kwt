@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "kwt:block/wall_acdccc"}, "facing=east": {"model": "kwt:block/wall_acdccc", "y": 90}, "facing=south": {"model": "kwt:block/wall_acdccc", "y": 180}, "facing=west": {"model": "kwt:block/wall_acdccc", "y": 270}}}

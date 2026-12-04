@@ -218,6 +218,8 @@ class Prop:
             faces[f] = Face(m, (a.copy(), b.copy()) if isinstance(m, Img) else None)
         if rot is not None:
             axis, angle = rot[0], rot[1]
+            if axis not in ("x", "y", "z") or angle not in (-45, -22.5, 0, 22.5, 45):
+                raise ValueError(f"{self.name}: unsupported Minecraft model rotation {rot[:2]}")
             origin = np.array(rot[2], dtype=float) if len(rot) > 2 else (a + b) / 2
             rot = (axis, float(angle), origin)
         self.boxes.append(Box(a, b, faces, rot, shade))

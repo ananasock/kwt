@@ -2,6 +2,7 @@
 local +x is on the viewer's left when looking at the front. Sizes come from the frame metrology
 described in docs/SCENE.md."""
 import math
+from pathlib import Path
 
 import numpy as np
 from PIL import Image
@@ -10,7 +11,6 @@ from . import mats as M
 from .core import Img, Prop, Solid, Tile
 
 BUCKET_WHITE = Solid("#cfc6ae")
-BUCKET_RED = Solid("#b8382c")
 CHIP = [Solid("#e48412"), Solid("#f0a028"), Solid("#cd690a"), Solid("#fabe46")]
 
 
@@ -50,25 +50,30 @@ def bucket(name="bucket", chips=True, striped=False):
     p = Prop(name, collide=False, sound="wool", label="Snack Bucket")
     n = 12
     y0, h = 2.0, 5.6
+
+    def ring(a, ya, yb, thickness, straight, diagonal, lip=None):
+        # Four cardinal walls plus their 45-degree copies form a hollow octagon.
+        b = a * (math.sqrt(2) - 1) + 0.02
+        for angle, material in ((0, straight), (45, diagonal)):
+            rot = ("y", angle, (8, ya, 8)) if angle else None
+            for x1, z1, x2, z2 in ((-b, -a, b, -a + thickness), (-b, a - thickness, b, a),
+                                    (-a, -b, -a + thickness, b), (a - thickness, -b, a, b)):
+                p.box(8 + x1, ya, 8 + z1, 8 + x2, yb, 8 + z2, material, up=lip or material,
+                      rot=rot, shade=False)
+
     for i in range(n):
         ya, yb = y0 + h * i / n, y0 + h * (i + 1) / n
-        a = 2.0 + 0.8 * (i + 0.5) / n  # half width
-        b = a * 0.42  # half length of the flat faces
-        m = (a + b) / 2
-        band = BUCKET_WHITE if i in (0, n - 1) else BUCKET_RED
-        flat = BUCKET_RED if striped and i not in (0, n - 1) else BUCKET_WHITE
-        top = dict(up=BUCKET_WHITE) if i == n - 1 else dict(up=None)
-        bottom = dict(down=BUCKET_WHITE) if i == 0 else dict(down=None)
-        p.box(8 - a, ya, 8 - b, 8 + a, yb, 8 + b, BUCKET_WHITE, north=band, south=band, **top, **bottom)
-        p.box(8 - b, ya, 8 - a, 8 + b, yb, 8 + a, BUCKET_WHITE, east=band, west=band, north=flat, south=flat,
-              **top, **bottom)
-        p.box(8 - m, ya, 8 - m, 8 + m, yb, 8 + m, band if not striped else BUCKET_WHITE, **top, **bottom)
-    a, yr = 3.05, y0 + h - 0.35
-    b, m = a * 0.42, a * 0.71
-    for dx, dz in ((a, b), (b, a), (m, m)):
-        p.box(8 - dx, yr, 8 - dz, 8 + dx, yr + 0.6, 8 + dz, BUCKET_WHITE)
+        a = 2.0 + 0.8 * (i + 0.5) / n
+        side = Solid(tuple(v + i for v in (138, 128, 106)))
+        red = Solid(tuple(v + i for v in (143, 31, 20)))
+        if i == 0:
+            red = side
+        ring(a, ya, yb, 0.19, red if striped else side, side if striped else red)
+    p.box(6.4, y0, 6.4, 9.6, y0 + 0.25, 9.6, BUCKET_WHITE)
+    yr = y0 + h - 0.35
+    ring(3.05, yr, yr + 0.6, 0.41, BUCKET_WHITE, BUCKET_WHITE, lip=Solid("#e3d6bd"))
     if not striped:
-        p.box(7.1, y0 + 0.35, 8 - 2.1, 8.9, y0 + 0.95, 8 - 2.0, Solid("#1c1c1e"))
+        p.box(7.03, y0 + 0.4, 5.80, 8.97, y0 + 0.91, 5.90, "#191a16")
     if chips:
         fill_y = yr + 0.2
         p.box(8 - 2.2, fill_y - 0.6, 8 - 2.2, 8 + 2.2, fill_y + 0.25, 8 + 2.2, CHIP[2], down=None)
@@ -137,10 +142,10 @@ def crumbs(name, colors, n, spread, seed, size=(0.8, 1.6)):
 def fridge(width=11.4):
     """Slim two-door fridge, 12 deep (x) and `width` wide (z), doors on the front (-z)."""
     p = Prop("fridge", sound="metal", label="Fridge")
-    p.box(0, 0, 0.6, 11, 32, width, M.WHITE)
-    p.box(0, 23.5, 0.2, 11, 24.2, 0.6, M.OFFWHITE)
-    p.box(0, 24.2, 0, 12, 32, 0.6, M.WHITE)  # freezer door, proud of the body on the open side
-    p.box(0, 0.5, 0, 11.6, 23.5, 0.6, M.WHITE)
+    p.box(0, 0, 0.6, 11, 32, width, M.FRIDGE_BODY)
+    p.box(0, 23.5, 0.2, 11, 24.2, 0.6, M.FRIDGE_TRIM)
+    p.box(0, 24.2, 0, 12, 32, 0.6, M.FRIDGE_DOOR)  # freezer door, proud of the body on the open side
+    p.box(0, 0.5, 0, 11.6, 23.5, 0.6, M.FRIDGE_DOOR)
     p.box(5.0, 25.9, -0.12, 6.2, 30.0, 0, M.GREY)
     p.box(5.0, 17.9, -0.12, 6.2, 21.6, 0, M.GREY)
     return p
@@ -194,18 +199,19 @@ def backsplash(length=64, height=12.4):
 
 def wall_cabinet(width=16, height=13.4, tray=True):
     p = Prop(f"wall_cabinet_{int(width)}", label="Wall Cabinet")
-    p.box(0, 0, 0.4, width, height, 7, M.CAB_LIGHT)
-    p.box(0.3, 0.3, 0, width - 0.3, height - 0.3, 0.4, M.CAB_LIGHT2)
+    p.box(0, 0, 0.4, width, height, 7, M.KITCHEN_CAB_BODY, up=M.KITCHEN_CAB_TOP)
+    p.box(0.3, 0.3, 0, width - 0.3, height - 0.3, 0.4, M.KITCHEN_CAB_FRONT,
+          up=M.KITCHEN_CAB_TOP)
     p.box(2, 0.9, -0.1, width - 2, 1.7, 0, M.SLOT)
     if tray:
-        p.box(1.5, height, 1, width - 2.5, height + 2.2, 6, M.CAB_LIGHT2)
+        p.box(1.5, height, 1, width - 2.5, height + 2.2, 6, M.KITCHEN_CAB_TOP)
     return p
 
 
 def hood(width=16, height=27.6):
     p = Prop("range_hood", sound="metal", label="Range Hood")
-    p.box(0, 1, 0.8, width, height, 8.8, M.CAB_LIGHT)
-    p.box(0, 0, 0, width, 1.2, 8.8, M.CAB_LIGHT2)
+    p.box(0, 1, 0.8, width, height, 8.8, M.KITCHEN_CAB_BODY, up=M.KITCHEN_CAB_TOP)
+    p.box(0, 0, 0, width, 1.2, 8.8, M.KITCHEN_CAB_FRONT, up=M.KITCHEN_CAB_TOP)
     p.box(1, -0.05, 1, width - 1, 0, 7.8, M.SLOT)
     for x in (width - 3.4, width - 2.0):
         p.box(x, 1.7, 0.6, x + 1, 2.7, 0.8, M.SLOT)
@@ -347,7 +353,16 @@ def rug(nx=28, nz=44):
 
 def blinds(length, height):
     p = Prop("blinds", collide=False, label="Wooden Blinds")
-    p.box(0, 0, 0, length, height, 0.5, M.BLINDS)
+    count = max(1, int(round(height / 2)))
+    pitch = height / count
+    slat_height = pitch * 0.63
+    for i in range(count):
+        y0 = i * pitch
+        y1 = min(height, y0 + slat_height)
+        face = M.BLIND_SLAT if i % 3 else M.BLIND_SLAT_ALT
+        p.box(0, y0, 0, length, y1, 0.55, face,
+              up=M.BLIND_SLAT_HIGHLIGHT, down=M.BLIND_SLAT_UNDERSIDE,
+              north=face, south=face)
     return p
 
 
@@ -362,14 +377,21 @@ def header(length):
 def tv_stand():
     """White two-tier media console, 38 wide and 6 deep. Local x grows to the viewer's left."""
     p = Prop("tv_stand", label="TV Stand")
-    w = M.WHITE
-    p.box(0, 5.9, 0, 38, 8.15, 6, w)  # lower shelf
-    p.box(1.9, 2.5, 0.5, 36.1, 3.8, 6, w)  # bottom board
-    p.box(0, 0, 0, 1.9, 5.9, 6, w)
-    p.box(36.1, 0, 0, 38, 5.9, 6, w)
-    p.box(22.3, 8.15, 1, 24.2, 12.55, 5, w)  # the visible support
-    p.box(13.8, 8.15, 1, 15.7, 12.55, 5, w)
-    p.box(10.5, 12.55, 0, 27.5, 13.8, 6, w)  # top shelf
+    body, front, top = M.TV_STAND_BODY, M.TV_STAND_FRONT, M.TV_STAND_TOP
+    p.box(0, 5.9, 0, 38, 8.15, 6, body, up=top, north=front, south=front)  # lower shelf
+    p.box(1.9, 2.5, 0.5, 36.1, 3.8, 6, body, up=top, north=front, south=front)  # bottom board
+    p.box(0, 0, 0, 1.9, 5.9, 6, body, up=top, north=front, south=front)
+    p.box(36.1, 0, 0, 38, 5.9, 6, body, up=top, north=front, south=front)
+    p.box(22.3, 8.15, 1, 24.2, 12.55, 5, body, up=top, north=front, south=front)  # the visible support
+    p.box(13.8, 8.15, 1, 15.7, 12.55, 5, body, up=top, north=front, south=front)
+    p.box(10.5, 12.55, 0, 27.5, 13.8, 6, body, up=top, north=front, south=front)  # top shelf
+    return p
+
+
+def console_glow():
+    p = Prop("console_glow", hidden=True, collide=False, label="TV Reflection")
+    p.box(0, 0, 0, 17, 0.02, 6, up="#e0d2b7", shade=False)
+    p.box(0, -0.32, -0.02, 17, 0, 0, north="#c5bca4", shade=False)
     return p
 
 
@@ -424,30 +446,12 @@ def tv():
 
 
 def tv_picture():
-    """The glowing picture: murky olive scene with two yellow-green figures, like the frame."""
-    w, h = 44, 30
-    rng = np.random.default_rng(5)
-    yy, xx = np.mgrid[0:h, 0:w]
-    img = np.zeros((h, w, 3), dtype=float)
-    img[:] = (58, 58, 40)
-    img += rng.normal(0, 4, (h, w, 1))
-
-    def blob(cx, cy, rx, ry, col, soft=1.0):
-        d = ((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2
-        a = np.clip(1.2 - d, 0, 1)[:, :, None] ** soft
-        img[:] = img * (1 - a) + np.array(col, dtype=float) * a
-
-    blob(13, 14, 7.5, 9, (150, 144, 62))
-    blob(12, 9, 5.5, 4.5, (178, 170, 78))
-    blob(15, 20, 8, 5, (128, 120, 52))
-    blob(10, 8, 1.3, 1.3, (40, 38, 26))
-    blob(15, 8, 1.3, 1.3, (40, 38, 26))
-    blob(13, 13, 4, 1.0, (70, 60, 34))
-    blob(40, 9, 5, 7, (160, 156, 80))
-    blob(41, 8, 1.6, 1.6, (48, 46, 30))
-    blob(30, 17, 1.0, 2.6, (214, 150, 84))
-    img[22:25, 4:22] = img[22:25, 4:22] * 0.5 + np.array((120, 60, 40)) * 0.5
-    art = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8), "RGB")
+    """Rectify only the film on the TV glass, not its bezel or anything in the room."""
+    source = Path(__file__).resolve().parents[2] / "reference/frame2_tv_over_shoulder.png"
+    with Image.open(source) as frame:
+        panel = frame.convert("RGB").transform((96, 64), Image.Transform.QUAD,
+                    (340, 148, 341, 432, 770, 430, 770, 169), resample=Image.Resampling.BICUBIC)
+    art = panel.point(lambda v: min(255, round(1.65 * v)))
     p = Prop("tv_picture", collide=False, hidden=True, label="TV Picture")
     p.box(0, 0, 0, 22.8, 15.3, 0.1, Solid("#1b1c1e"), north=Img(art))
     return p

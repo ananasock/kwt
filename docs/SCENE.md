@@ -26,11 +26,31 @@ give focal length, yaw and pitch. `tools/fitcam.py` then fits the camera to land
 |---|---|---|---|---|---|---|
 | frame4 doorway | 60.3, 20.1, 113.9 | 162.3 | 1.2 | 789 | 49.8 | VPs (-1820,350) and (907,349); position fitted |
 | frame3 close-up | 51.3, 19.6, 32.1 | 89.6 | 1.9 | 502 | 70.6 | free fit to 13 landmarks, rms 5 px |
-| frame2 over shoulder | 23.6, 20.7, 20.5 | -70.7 | 0.6 | 1035 | 38.4 | VP (3539,349) of the TV wall, TV assumed 24 px wide |
-| frame1 bedroom | see layout.py | | | ~700 | ~55 | VP (613,375); less certain |
+| frame2 over shoulder | 27.0, 20.9, 23.0 | -72.4 | 0.74 | 944 | 41.8 | TV wall VP (3539,349), shelf corners and the near edge of the sofa back |
+| frame1 bedroom | 160, 22, 154 | 182.34 | -1.10 | 650 | 58.3 | VP (613,375); 0.8° clockwise image roll |
 
 The frames are wide-angle shots taken close to the subject, not telephoto shots: frame 3's camera
 is about one block from the face.
+
+## Bedroom (frame 1)
+
+The bedroom is through the east side of the hall. Its generator uses local coordinates: add
+112 to x and 96 to z to obtain scene coordinates. The camera is at (48, 22, 58) locally and
+renders at the reference's native 1279 × 725. The floor and ceiling lines converge near (613,375);
+the nearly horizontal lines converge far to the right. Together they constrain the lens more
+reliably than guessing the field of view from the width of the character.
+
+The ceiling corners, cornice lips and the gap between the curtains fix the frame of the room.
+The wall is at z = −16, the ceiling at y = 59.5, and the cornice projects forward to z = −12.
+The visible furniture was located by casting pixel rays onto the floor, desk and walls with that
+camera, then checking a Minecraft render. Depths behind occluders are estimates: there is only
+one view of the bedroom. The opening looks onto little snow-covered trees behind a translucent pane;
+the curtains, cornice and radiator are separate geometry. The floor texture keeps the plank seams
+and large contact shadows in place when the player leaves the camera.
+
+To check the bedroom camera, run `python3 tools/fitcam.py frame1 --fix yaw --fix pitch --fix f`.
+The annotated points are in bedroom-local coordinates. Positive roll rotates the picture clockwise
+around its center; the other three presets use zero roll.
 
 ## Living room (frames 2, 3, 4)
 
@@ -56,6 +76,11 @@ fridge north corner 3.1 blocks north, the hall wall corner 2.4 blocks north. Com
   (lower shelf top 8.15, top shelf top 13.8, 38 wide), centred at z 37. Lava lamp, cube figurine,
   soundbar, olive book, lavender console and gamepad as in the frame; plant in the north-east
   corner; a 16 x 16 painting above it; a small picture and a white ornament further south.
+
+The picture playing on the TV is the TV glass region of frame 2, rectified onto the surface of the
+3-D set. The room itself is geometry. The top of the sofa back at (606,695) and (1170,632) is a
+useful check on the over-the-shoulder camera: fitting only the distant TV allows the sofa to hide
+most of the console.
 
 The three sitting frames show three different poses (`sit3` slouched back with the bucket between
 the thighs, `sit4` hunched over the bucket, `sit2` turned to the south-east leaning forward), so
