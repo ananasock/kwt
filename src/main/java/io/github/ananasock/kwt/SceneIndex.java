@@ -33,6 +33,9 @@ public final class SceneIndex {
         public double fov = 70;
         public double gamma = -1;
         public int[] size;
+        /** Entity key and fill light directions (pointing at the light); length sets the strength. */
+        public float[] key;
+        public float[] fill;
         public String[] pre = new String[0];
     }
 

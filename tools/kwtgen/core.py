@@ -414,7 +414,7 @@ class Scene:
 
     def display(self, prop, matrix, group="build", anchor=None, bright=False):
         """Free-form copy of a whole prop as a block_display. `matrix` maps prop px to scene px.
-        `bright` renders it at full light (screens)."""
+        `bright` overrides the light it is rendered with: True for full light, or (block, sky)."""
         self.whole[prop.name] = prop
         matrix = np.array(matrix, dtype=float)
         if anchor is None:
@@ -423,7 +423,7 @@ class Scene:
         self.displays[group].append((prop, self.R @ matrix, self.turn_point(anchor), bright))
         return self
 
-    def camera(self, name, pos, yaw, pitch, *, fov=None, f=None, size=(1280, 720), **extra):
+    def camera(self, name, pos, yaw, pitch, *, fov=None, f=None, size=(1280, 720), key=None, fill=None, **extra):
         """Register a shot from scene-space camera parameters (pos in scene px, Minecraft yaw
         relative to scene axes). Returns the world-space shot dict."""
         if fov is None:
@@ -431,6 +431,10 @@ class Scene:
         w = self.world(pos)
         shot = {"name": name, "pos": [round(float(v), 4) for v in w], "yaw": round(yaw + 90 * self.turns, 3),
                 "pitch": round(pitch, 3), "fov": round(fov, 3), "size": list(size)}
+        if key is not None:
+            # Light directions for the entity shading (scene axes, pointing at the light).
+            shot["key"] = [round(float(v), 4) for v in self.turn_point(key)]
+            shot["fill"] = [round(float(v), 4) for v in self.turn_point(fill if fill is not None else (0, 0.5, 0))]
         shot.update(extra)
         self.shots.append(shot)
         return shot
@@ -540,7 +544,9 @@ class Scene:
             # block units relative to the entity: T(origin - p) * S(1/16) * M * S(16)
             m = mat_t(*(self.origin - p)) @ mat_s(1 / 16) @ matrix @ mat_s(16)
             flat = ",".join(f"{v:.5f}f" for v in m.flatten())
-            extra = ",brightness:{sky:15,block:15}" if bright else ""
+            if bright is True:
+                bright = (15, 15)
+            extra = f",brightness:{{sky:{bright[1]},block:{bright[0]}}}" if bright else ""
             return (f"summon minecraft:block_display {p[0]:.4f} {p[1]:.4f} {p[2]:.4f} "
                     f"{{Tags:[\"kwt\",\"kwt_%s\"],block_state:{{Name:\"kwt:{whole_ids[prop.name]}\","
                     f"Properties:{{facing:\"north\"}}}},transformation:[{flat}]{extra}}}")

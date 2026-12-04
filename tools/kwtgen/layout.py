@@ -9,7 +9,7 @@ import numpy as np
 from . import mats as M
 from . import props as P
 from .actor import Actor
-from .core import Prop, Scene, Solid, mat_r, mat_t
+from .core import Prop, Scene, Solid, mat_r, mat_s, mat_t
 
 ORIGIN = (0, 100, 0)  # world block of the scene origin
 
@@ -25,8 +25,10 @@ SOUTH_T = 16  # thickness of the wall between living room and hall
 SOFA_X0, SOFA_Z0, SOFA_W = 27, 10, 39
 SEAT_TOP, SEAT_FRONT = 10, SOFA_X0 + 18
 HIPS = (38.0, 0.0, 31.8)  # seated character: hip joint above this floor point
-HIP_Y = SEAT_TOP + 2.0
+HIP_Y = SEAT_TOP + 0.8  # sunk into the cushion
 WIN = (14, 6, 78, 48)  # window opening behind the blinds: x1, y1, x2, y2
+# Entity lighting for the living room shots: key from the TV, weak fill from above.
+TV_KEY = dict(key=(1.0, 0.3, 0.08), fill=(-0.1, 0.45, 0.0))
 
 
 def shell():
@@ -70,7 +72,7 @@ def living_room(scene):
     scene.place(P.color_mug("color_mug"), 0, 16, 8.5, anchor="origin")
     scene.place(P.fridge(LD - FRIDGE_Z), 0, 0, FRIDGE_Z - 0.12)
     scene.place(P.fridge_rack(LD - FRIDGE_Z), 0, 32, FRIDGE_Z)
-    scene.place(P.pendant_lamp(H - 42 - 6.4), 22 - 8, 42, 38 - 8, anchor="origin")
+    scene.place(P.pendant_lamp(H - 43.5 - 6.4), 6 - 8, 43.5, 36 - 8, anchor="origin")
 
     # --- sofa facing east, blankets
     scene.place(P.sofa(SOFA_W), SOFA_X0, 0, SOFA_Z0, east)
@@ -80,17 +82,17 @@ def living_room(scene):
     support = np.array([[P.sofa_support(gz + j + 0.5 - SOFA_Z0, SEAT_FRONT - (gx + i + 0.5), SOFA_W)
                          for i in range(nx)] for j in range(nz)])
     scene.place(P.draped_heap("blanket_heap", nx, nz,
-                              [(18, 11, 10, 12, 14.8, 2.0), (9, 17, 10, 7.5, 13.8, 2.2), (16, 20.5, 10, 4, 9.5, 3.0)],
+                              [(14.5, 11.5, 8.5, 11, 15.4, 2.0), (14.5, 17.5, 7.8, 5.6, 13.6, 2.2)],
                               support), gx, 0, gz, anchor="origin")
-    scene.place(P.seat_heap(12, 12, [(6, 5, 6, 6, 5, 1.4), (8, 9, 4, 3, 3, 1.5)], "seat_heap_north"),
+    scene.place(P.seat_heap(12, 12, [(6, 5, 6, 6, 3.7, 1.4), (8, 9, 4, 3, 2.4, 1.5)], "seat_heap_north"),
                 34, SEAT_TOP, 13.5)
     scene.place(P.remote(), 41 - 8, 13, 40 - 8, anchor="origin")
     scene.place(P.throw_blanket(), 31, 14, 36, east, anchor="origin")
     scene.place(P.rug(28, 44), 47, 0, 13.5)
 
     # --- window wall
-    scene.place(P.blinds(66, 46), 13, 2, 1, south)
-    scene.place(P.header(68), 12, 48, 0, south)
+    scene.place(P.blinds(78, 46), 1, 2, 1, south)
+    scene.place(P.header(79), 1, 48, 0, south)
     beams = Prop("beam", label="Ceiling Beam")
     beams.box(0, H - 4, 0, LW, H, 4, M.BEAM)
     beams.box(0, H - 4, 33, LW, H, 37, M.BEAM)
@@ -143,31 +145,31 @@ def poses(scene):
     # left hand steadying the bucket that stands between the thighs.
     actor.pose(scene, "sit3", HIPS, **seat,
                body=(34, 0, 0), head=(-40, 0, -3),
-               arm_r=(-19, 0, 4), fore_r=(0, 0, 0), arm_l=(8, 0, -3), fore_l=(12, -14, 0),
+               arm_r=(-19, 0, 4), fore_r=(0, 0, 0), arm_l=(8, 0, 10), fore_l=(5, 0, 40),
                leg_r=(88, 0, 10), leg_l=(88, 0, -10), shin_r=(-88, 0, 0), shin_l=(-88, 0, 0),
-               extras=[(bucket, "root", mat_t(0, 9, -2.2) @ mat_t(-8, 0, -8))])
+               extras=[(bucket, "root", mat_t(0, 8.6, -2.6) @ mat_s(1.2) @ mat_t(-8, 0, -8))], bright=(15, 0))
     # Frame 4: hunched over the bucket, left hand at the mouth.
     actor.pose(scene, "sit4", HIPS, **seat,
                body=(-28, 0, 0), head=(-30, 0, 0),
                arm_r=(30, 0, 5), fore_r=(40, 10, 0), arm_l=(60, 0, -10), fore_l=(100, 0, 0),
                leg_r=(88, 0, 8), leg_l=(88, 0, -8), shin_r=(-90, 0, 0), shin_l=(-90, 0, 0),
-               extras=[(bucket, "root", mat_t(0, HIP_Y, -4.5) @ mat_t(-8, 0, -8))])
-    # Frame 2: watching the TV.
-    actor.pose(scene, "sit2", HIPS, **seat,
-               body=(8, 0, 0), head=(-4, 0, 0),
-               arm_r=(15, 0, 8), fore_r=(50, 20, 0), arm_l=(15, 0, -8), fore_l=(50, -20, 0),
+               extras=[(bucket, "root", mat_t(0, HIP_Y, -4.5) @ mat_t(-8, 0, -8))], bright=(13, 0))
+    # Frame 2: turned toward the south-east, leaning forward; seen from behind over the sofa back.
+    actor.pose(scene, "sit2", (33.1, 0.0, 30.2), yaw=-125, hip=HIP_Y,
+               body=(-40, 0, 0), head=(30, 0, 0),
+               arm_r=(30, 0, 5), fore_r=(40, 0, -10), arm_l=(20, 0, -8), fore_l=(30, 0, 0),
                leg_r=(88, 0, 10), leg_l=(88, 0, -10), shin_r=(-90, 0, 0), shin_l=(-90, 0, 0),
-               extras=[(bucket, "root", mat_t(0, HIP_Y, -4.5) @ mat_t(-8, 0, -8))])
+               extras=[(bucket, "root", mat_t(0, HIP_Y, -4.5) @ mat_t(-8, 0, -8))], bright=(13, 0))
 
 
 def cameras(scene):
     # Values come from tools/fitcam.py (landmarks) and tools/vp.py (vanishing points).
     scene.camera("frame4", (60.34, 20.05, 113.94), 162.32, 1.16, f=789, size=(1311, 732), gamma=0.0,
-                 pre=["function kwt:pose/sit4"])
+                 pre=["function kwt:pose/sit4"], **TV_KEY)
     scene.camera("frame3", (51.3, 19.6, 32.1), 89.55, 1.89, f=502.2, size=(1261, 711), gamma=0.0,
-                 pre=["function kwt:pose/sit3"])
-    scene.camera("frame2", (24.7, 23.4, 19.2), -70.0, 3.9, f=1012, size=(1183, 721), gamma=0.0,
-                 pre=["function kwt:pose/sit2"])
+                 pre=["function kwt:pose/sit3"], **TV_KEY)
+    scene.camera("frame2", (23.64, 20.7, 20.52), -70.65, 0.64, f=1035, size=(1183, 721), gamma=0.0,
+                 pre=["function kwt:pose/sit2"], **TV_KEY)
 
 
 def build():
@@ -176,8 +178,7 @@ def build():
         scene.place(prop, anchor="origin")
     living_room(scene)
     poses(scene)
-    scene.light(60, 22, 36, 14)  # TV glow over the rug
-    scene.light(47, 24, 32, 15)
+    scene.light(64, 20, 36, 12)  # TV glow over the rug
     cameras(scene)
     scene.commands["build"].append("function kwt:pose/sit3")
     return scene

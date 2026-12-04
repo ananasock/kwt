@@ -215,8 +215,7 @@ public final class ShotService {
         int[] waited = new int[1];
         QUEUE.add(mc -> {
             if (shot.size != null) GLFW.glfwSetWindowSize(mc.getWindow().getWindow(), shot.size[0], shot.size[1]);
-            KwtClient.fovOverride = shot.fov;
-            if (shot.gamma >= 0) mc.options.gamma().set(shot.gamma);
+            KwtClient.applyCamera(mc, shot.fov, shot.gamma, shot.key, shot.fill);
             mc.options.hideGui = true;
             startFrame[0] = frames;
             return true;

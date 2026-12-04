@@ -9,9 +9,9 @@ from PIL import Image
 from . import mats as M
 from .core import Img, Prop, Solid, Tile
 
-BUCKET_WHITE = Solid("#ecebe2")
-BUCKET_RED = Solid("#cf4a3e")
-CHIP = [Solid("#f2a424"), Solid("#f8bd3a"), Solid("#e88c16"), Solid("#fbd35c")]
+BUCKET_WHITE = Solid("#cfc6ae")
+BUCKET_RED = Solid("#b8382c")
+CHIP = [Solid("#e48412"), Solid("#f0a028"), Solid("#cd690a"), Solid("#fabe46")]
 
 
 def pix(rows, palette):

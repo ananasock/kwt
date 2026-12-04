@@ -5,12 +5,17 @@ import io.github.ananasock.kwt.SceneIndex;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.world.level.block.Block;
+import org.joml.Vector3f;
 
 public class KwtClient implements ClientModInitializer {
     /** Vertical FOV in degrees while a camera shot is active, otherwise negative. */
     public static volatile double fovOverride = -1;
+    /** Entity light directions of the active shot (see LightingMixin), or null for vanilla. */
+    public static volatile Vector3f keyLight;
+    public static volatile Vector3f fillLight;
 
     @Override
     public void onInitializeClient() {
@@ -27,12 +32,24 @@ public class KwtClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(KwtMod.CAMERA_PACKET, (client, handler, buf, responseSender) -> {
             double fov = buf.readDouble();
             double gamma = buf.readDouble();
-            client.execute(() -> {
-                fovOverride = fov;
-                if (gamma >= 0) client.options.gamma().set(gamma);
-            });
+            float[] key = {buf.readFloat(), buf.readFloat(), buf.readFloat()};
+            float[] fill = {buf.readFloat(), buf.readFloat(), buf.readFloat()};
+            client.execute(() -> applyCamera(client, fov, gamma, Float.isNaN(key[0]) ? null : key, fill));
         });
 
         ShotService.init();
+    }
+
+    /** Switches the camera overrides of a shot on; a negative fov switches them off again. */
+    public static void applyCamera(Minecraft client, double fov, double gamma, float[] key, float[] fill) {
+        fovOverride = fov;
+        if (gamma >= 0) client.options.gamma().set(gamma);
+        if (fov > 0 && key != null && fill != null) {
+            keyLight = new Vector3f(key[0], key[1], key[2]);
+            fillLight = new Vector3f(fill[0], fill[1], fill[2]);
+        } else {
+            keyLight = null;
+            fillLight = null;
+        }
     }
 }
