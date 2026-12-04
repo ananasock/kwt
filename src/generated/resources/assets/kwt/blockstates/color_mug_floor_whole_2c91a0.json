@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "kwt:block/color_mug_floor_whole_2c91a0"}, "facing=east": {"model": "kwt:block/color_mug_floor_whole_2c91a0", "y": 90}, "facing=south": {"model": "kwt:block/color_mug_floor_whole_2c91a0", "y": 180}, "facing=west": {"model": "kwt:block/color_mug_floor_whole_2c91a0", "y": 270}}}

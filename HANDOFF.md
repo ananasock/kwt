@@ -76,3 +76,6 @@ beside the current Minecraft captures. Reproduce it with `tools/render.sh all`, 
 - **10 — TV wall.** Fitted the film glass to the screen opening, opened the plant canopy into
   branches, and added shelf bounce, the figurine and a modest highlight bloom. All four shots
   rendered successfully. Shelf shading and the over-the-shoulder depth of field still differ.
+- **11 — contact and doorway detail.** The close-up arm fit now includes clearance above the
+  cushion. Reoriented the fallen cup and mug using the floor plane, and added the yellow hall
+  textile and its banded frame. Checked both affected shots in Minecraft.

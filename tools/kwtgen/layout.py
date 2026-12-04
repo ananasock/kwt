@@ -113,9 +113,14 @@ def living_room(scene):
 
     # --- floor clutter seen from the doorway
     cup = P.bucket("cup_empty", chips=False)
-    scene.display(cup, mat_t(14, 2.9, 60) @ mat_r("y", -20) @ mat_r("x", 90) @ mat_t(-8, -4.8, -8))
-    scene.place(P.bucket("bucket_striped", chips=False, striped=True), 15.4 - 8, -2, 39.2 - 8, anchor="origin")
-    scene.place(P.color_mug("color_mug_floor", art_side="west"), 29 + 8.25, 0, 60.2 + 8.25, south, anchor="origin")
+    spill = mat_r("y", 101) @ mat_r("x", 90)
+    scene.display(cup, mat_t(15.30, 3.15, 60.9) @ spill @ mat_s(1.05) @ mat_t(-8, -7.85, -8))
+    carton = P.bucket("bucket_striped", chips=False, striped=True)
+    scene.display(carton, mat_t(15.45, .04, 39.26) @ mat_r("y", 4) @ mat_s(1.23, .93, 1.20)
+                  @ mat_t(-8, -2, -8))
+    mug = P.color_mug("color_mug_floor", art_side="west")
+    scene.display(mug, mat_t(27.25, .03, 60.55) @ mat_r("y", 180) @ mat_s(.91, .88, .94)
+                  @ mat_t(-8.25, 0, -8.25))
     scene.display(P.pizza_box(), mat_t(23, 0.02, 80.5) @ mat_r("y", 8) @ mat_t(-8, 0, -8))
     bits = [Solid("#c9c3b4"), Solid("#b8b2a4"), Solid("#d6d0c2")]
     scene.place(P.crumbs("heap_bits", bits, 16, (14, 9), 3), 36, 0, 61)
@@ -127,14 +132,8 @@ def living_room(scene):
     scene.place(tray, 49, 0.5, 17)
     scene.place(P.crumbs("crumb", [Solid("#d8b23a")], 1, (1, 1), 5, size=(0.8, 0.9)), 13, 0, 45)
 
-    # --- hall: wooden rack with a yellow panel on the wall east of the opening
-    rack = Prop("hall_rack", label="Hall Rack")
-    z0 = LD + SOUTH_T
-    rack.box(67.5, 14, z0, 68.7, 56, z0 + 1.2, M.WOOD_DK)
-    for y in (14, 26.5, 40, 53):
-        rack.box(67.5, y, z0, HALL_E, y + 1.4, z0 + 1.2, M.WOOD_DK)
-    rack.box(68.7, 15.4, z0, HALL_E, 56, z0 + 0.6, Solid("#e2aa1c"))
-    scene.place(rack, anchor="origin")
+    scene.place(P.hall_rack(), 67.06, 15.36, LD + SOUTH_T, anchor="origin")
+    scene.display(P.hall_textile(), mat_t(67.06, 15.36, LD + SOUTH_T), bright=(7, 1))
 
 
 def poses(scene):
@@ -143,10 +142,10 @@ def poses(scene):
     flakes = P.bucket_filling(bucket)
     lap = mat_t(-0.66, 9.86, -1.94) @ mat_s(1.11, 0.84, 1.11) @ mat_t(-8, 0, -8)
     # Frame 3: the wrist and rim outlines constrain the arms independently of the head.
-    actor.pose(scene, "sit3", (36.99, 0, 31.09), yaw=-90, hip=9.94,
-               body=(37.9, 7.5, -2.2), head=(-39.7, -11.0, 10.8), neck_offset=(0.22, 0.36, -1.43),
-               arm_r=(33.4, 8.7, -4.6), fore_r=(-87.3, 8.7, 0.3),
-               arm_l=(8.2, 1.6, 6.6), fore_l=(5.3, -32.8, 11.0),
+    actor.pose(scene, "sit3", (38.02, 0, 32.40), yaw=-92.15, hip=9.58, arm_scale=(.826, .852, .67),
+               body=(32.5, -1.15, -.53), head=(-33.3, 4.06, .49), neck_offset=(.49, .97, .12),
+               arm_r=(.1, 7.8, -6.0), fore_r=(-24.9, 3.5, 4.6),
+               arm_l=(.5, -35.3, 5.6), fore_l=(20, 3.1, -4.2),
                leg_r=(88, 0, 10), leg_l=(88, 0, -10), shin_r=(-88, 0, 0), shin_l=(-88, 0, 0),
                bright=(15, 0))
     # The bucket stays between the thighs while the hands move above the cushion.

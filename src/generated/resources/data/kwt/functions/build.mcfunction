@@ -294,7 +294,7 @@ setblock -6 99 12 kwt:bedroom_floor_24b107[facing=north]
 setblock -6 100 -1 kwt:wall_cb48f7
 setblock -6 100 0 kwt:wall_b5e956
 setblock -6 100 3 kwt:wall_acdccc[facing=north]
-setblock -6 100 4 kwt:mix_c783c3[facing=north]
+setblock -6 100 4 kwt:mix_ff850b[facing=north]
 setblock -6 100 5 kwt:mix_3f77c5[facing=north]
 setblock -6 100 6 kwt:bedroom_wall_a65da9[facing=north]
 setblock -6 100 7 kwt:bedroom_curtain_0ae273[facing=north]
@@ -306,7 +306,7 @@ setblock -6 100 12 kwt:mix_08227e[facing=north]
 setblock -6 101 -1 kwt:wall_e59707
 setblock -6 101 0 kwt:wall_e8da7d
 setblock -6 101 3 kwt:wall_fc7363[facing=north]
-setblock -6 101 4 kwt:mix_820016[facing=north]
+setblock -6 101 4 kwt:mix_f7a50a[facing=north]
 setblock -6 101 5 kwt:mix_56a6d4[facing=north]
 setblock -6 101 6 kwt:bedroom_wall_12b286[facing=north]
 setblock -6 101 7 kwt:mix_a844e0[facing=north]
@@ -318,7 +318,7 @@ setblock -6 101 12 kwt:mix_077c76[facing=north]
 setblock -6 102 -1 kwt:wall_e59707
 setblock -6 102 0 kwt:wall_e8da7d
 setblock -6 102 3 kwt:wall_fc7363[facing=north]
-setblock -6 102 4 kwt:mix_72fa21[facing=north]
+setblock -6 102 4 kwt:mix_464361[facing=north]
 setblock -6 102 5 kwt:mix_56a6d4[facing=north]
 setblock -6 102 6 kwt:mix_5b6070[facing=north]
 setblock -6 102 7 kwt:mix_64072c[facing=north]
@@ -332,7 +332,7 @@ setblock -6 103 0 kwt:mix_7b8f0c[facing=north]
 setblock -6 103 1 kwt:ceiling_3f3399[facing=north]
 setblock -6 103 2 kwt:ceiling_3f3399[facing=north]
 setblock -6 103 3 kwt:mix_d06c32[facing=north]
-setblock -6 103 4 kwt:mix_cefef7[facing=north]
+setblock -6 103 4 kwt:mix_6e9edd[facing=north]
 setblock -6 103 5 kwt:mix_d524af[facing=north]
 setblock -6 103 6 kwt:mix_ecab09[facing=north]
 setblock -6 103 7 kwt:mix_61f67b[facing=north]
@@ -416,7 +416,7 @@ setblock -4 99 4 kwt:floor_291278
 setblock -4 99 5 kwt:floor_e1b2ee
 setblock -4 100 -1 kwt:wall_ece054
 setblock -4 100 0 kwt:mix_d7b511[facing=north]
-setblock -4 100 1 kwt:mix_1589ed[facing=north]
+setblock -4 100 1 kwt:sofa_44ddf0[facing=north]
 setblock -4 100 2 kwt:mix_a6badb[facing=north]
 setblock -4 100 3 kwt:mix_380b44[facing=north]
 setblock -4 100 4 kwt:mix_6547f1[facing=north]
@@ -466,9 +466,9 @@ setblock -3 99 3 kwt:floor_291278
 setblock -3 99 4 kwt:floor_291278
 setblock -3 99 5 kwt:floor_e1b2ee
 setblock -3 100 -1 kwt:wall_ece054
-setblock -3 100 0 kwt:mix_30b0eb[facing=north]
-setblock -3 100 1 kwt:mix_8e3db5[facing=north]
-setblock -3 100 2 kwt:mix_8d3e1b[facing=north]
+setblock -3 100 0 kwt:mix_0b8442[facing=north]
+setblock -3 100 1 kwt:mix_ae338a[facing=north]
+setblock -3 100 2 kwt:mix_b17d63[facing=north]
 setblock -3 100 3 kwt:mix_b670d0[facing=north]
 setblock -3 100 4 kwt:mix_d5f353[facing=north]
 setblock -3 100 5 kwt:mix_e28e95[facing=north]
@@ -694,21 +694,24 @@ setblock -8 101 8 minecraft:light[level=9]
 setblock -7 101 11 minecraft:light[level=8]
 setblock -3 102 4 minecraft:light[level=12]
 setblock -3 102 1 minecraft:light[level=9]
-summon minecraft:block_display -2.1792 101.1173 0.4116 {Tags:["kwt","kwt_build"],block_state:{Name:"kwt:counter_mug_whole_874706",Properties:{facing:"north"}},transformation:[0.00000f,0.00000f,-0.74000f,0.34919f,0.00000f,0.68000f,0.00000f,-0.11730f,0.74000f,0.00000f,0.00000f,-0.38156f,0.00000f,0.00000f,0.00000f,1.00000f]}
+summon minecraft:block_display -2.1773 101.1173 0.4116 {Tags:["kwt","kwt_build"],block_state:{Name:"kwt:counter_mug_whole_f552c5",Properties:{facing:"north"}},transformation:[0.00000f,0.00000f,-0.74000f,0.34734f,0.00000f,0.68000f,0.00000f,-0.11730f,0.74000f,0.00000f,0.00000f,-0.38156f,0.00000f,0.00000f,0.00000f,1.00000f]}
 summon minecraft:block_display -2.3125 100.8253 4.8113 {Tags:["kwt","kwt_build"],block_state:{Name:"kwt:console_glow_whole_a840a6",Properties:{facing:"north"}},transformation:[1.00000f,0.00000f,0.00000f,-0.53125f,0.00000f,1.00000f,0.00000f,0.03781f,0.00000f,0.00000f,1.00000f,-0.18625f,0.00000f,0.00000f,0.00000f,1.00000f],brightness:{sky:15,block:15}}
 summon minecraft:block_display -2.9062 100.4603 4.8113 {Tags:["kwt","kwt_build"],block_state:{Name:"kwt:lower_shelf_bounce_whole_8024ff",Properties:{facing:"north"}},transformation:[1.00000f,0.00000f,0.00000f,-0.59375f,0.00000f,1.00000f,0.00000f,0.05094f,0.00000f,0.00000f,1.00000f,-0.18625f,0.00000f,0.00000f,0.00000f,1.00000f],brightness:{sky:3,block:12}}
 summon minecraft:block_display -1.7187 100.4603 4.8113 {Tags:["kwt","kwt_build"],block_state:{Name:"kwt:lower_shelf_bounce_whole_8024ff",Properties:{facing:"north"}},transformation:[1.00000f,0.00000f,0.00000f,-0.59375f,0.00000f,1.00000f,0.00000f,0.05094f,0.00000f,0.00000f,1.00000f,-0.18625f,0.00000f,0.00000f,0.00000f,1.00000f],brightness:{sky:3,block:12}}
 summon minecraft:block_display -1.9650 100.9706 4.7531 {Tags:["kwt","kwt_build"],block_state:{Name:"kwt:shelf_figurine_whole_b82e87",Properties:{facing:"north"}},transformation:[1.00000f,0.00000f,0.00000f,0.00063f,0.00000f,1.00000f,0.00000f,-0.10750f,0.00000f,0.00000f,1.00000f,0.00000f,0.00000f,0.00000f,0.00000f,1.00000f],brightness:{sky:2,block:14}}
 summon minecraft:block_display -2.3475 101.4900 4.7781 {Tags:["kwt","kwt_build"],block_state:{Name:"kwt:tv_picture_whole_5efe81",Properties:{facing:"north"}},transformation:[1.00000f,0.00000f,0.00000f,-0.77500f,0.00000f,1.00000f,0.00000f,-0.46250f,0.00000f,0.00000f,1.00000f,-0.00312f,0.00000f,0.00000f,0.00000f,1.00000f],brightness:{sky:15,block:15}}
-summon minecraft:block_display -3.7573 100.1813 0.8723 {Tags:["kwt","kwt_build"],block_state:{Name:"kwt:cup_empty_whole_c48599",Properties:{facing:"north"}},transformation:[-0.34202f,-0.93969f,-0.00000f,0.46026f,0.00000f,0.00000f,-1.00000f,0.50000f,0.93969f,-0.34202f,-0.00000f,-0.36457f,0.00000f,0.00000f,0.00000f,1.00000f]}
+summon minecraft:block_display -3.8429 100.1969 0.7678 {Tags:["kwt","kwt_build"],block_state:{Name:"kwt:cup_empty_whole_6854e3",Properties:{facing:"north"}},transformation:[1.03071f,0.20035f,0.00000f,-0.57702f,0.00000f,0.00000f,-1.05000f,0.52500f,-0.20035f,1.03071f,0.00000f,-0.21709f,0.00000f,0.00000f,0.00000f,1.00000f]}
+summon minecraft:block_display -2.4537 100.1725 0.9656 {Tags:["kwt","kwt_build"],block_state:{Name:"kwt:bucket_striped_whole_265581",Properties:{facing:"north"}},transformation:[0.08580f,0.00000f,-1.19708f,0.55564f,0.00000f,0.93000f,0.00000f,-0.28627f,1.22700f,0.00000f,0.08371f,-0.65536f,0.00000f,0.00000f,0.00000f,1.00000f]}
+summon minecraft:block_display -3.8278 100.1537 1.7031 {Tags:["kwt","kwt_build"],block_state:{Name:"kwt:color_mug_floor_whole_2c91a0",Properties:{facing:"north"}},transformation:[0.00000f,0.00000f,0.94000f,-0.44121f,0.00000f,0.88000f,0.00000f,-0.15180f,-0.91000f,0.00000f,0.00000f,0.46922f,0.00000f,0.00000f,0.00000f,1.00000f]}
 summon minecraft:block_display -5.0312 100.0325 1.4375 {Tags:["kwt","kwt_build"],block_state:{Name:"kwt:pizza_box_whole_59df62",Properties:{facing:"north"}},transformation:[0.13917f,0.00000f,-0.99027f,0.42555f,0.00000f,1.00000f,0.00000f,-0.03125f,0.99027f,0.00000f,0.13917f,-0.56472f,0.00000f,0.00000f,0.00000f,1.00000f]}
+summon minecraft:block_display -5.7169 101.9328 4.4903 {Tags:["kwt","kwt_build"],block_state:{Name:"kwt:hall_textile_whole_85be77",Properties:{facing:"north"}},transformation:[0.00000f,0.00000f,-1.00000f,0.02937f,0.00000f,1.00000f,0.00000f,-0.97281f,1.00000f,0.00000f,0.00000f,-0.29906f,0.00000f,0.00000f,0.00000f,1.00000f],brightness:{sky:1,block:7}}
 summon minecraft:block_display -4.9531 102.3250 9.7500 {Tags:["kwt","kwt_build"],block_state:{Name:"kwt:window_glass_whole_c4c2d3",Properties:{facing:"north"}},transformation:[0.00000f,0.00000f,-1.00000f,0.00312f,0.00000f,1.47500f,0.00000f,-0.73750f,4.12500f,0.00000f,0.00000f,-2.06250f,0.00000f,0.00000f,0.00000f,1.00000f],brightness:{sky:4,block:11}}
 summon minecraft:block_display -5.8719 103.5234 8.9500 {Tags:["kwt","kwt_build"],block_state:{Name:"kwt:bedroom_bulb_whole_49ec8d",Properties:{facing:"north"}},transformation:[0.00000f,0.00000f,-1.00000f,0.05312f,0.00000f,1.00000f,0.00000f,-0.00781f,1.00000f,0.00000f,0.00000f,-0.08125f,0.00000f,0.00000f,0.00000f,1.00000f],brightness:{sky:15,block:15}}
 summon minecraft:block_display -6.8986 101.0897 8.3261 {Tags:["kwt","kwt_build"],block_state:{Name:"kwt:bedroom_takeout_whole_117d7a",Properties:{facing:"north"}},transformation:[-0.07321f,0.00000f,-0.81688f,0.13614f,0.00000f,1.00000f,0.00000f,-0.08656f,0.83680f,0.00000f,-0.07147f,-0.14487f,0.00000f,0.00000f,0.00000f,1.00000f],brightness:{sky:8,block:10}}
 summon minecraft:block_display -7.0180 101.0594 8.5437 {Tags:["kwt","kwt_build"],block_state:{Name:"kwt:bedroom_takeout_whole_117d7a",Properties:{facing:"north"}},transformation:[0.02860f,0.00000f,-0.48881f,0.06800f,0.00000f,0.65000f,0.00000f,-0.05627f,0.40900f,0.00000f,0.03418f,-0.08118f,0.00000f,0.00000f,0.00000f,1.00000f],brightness:{sky:8,block:10}}
 summon minecraft:block_display -7.7687 101.0444 8.7937 {Tags:["kwt","kwt_build"],block_state:{Name:"kwt:bedroom_black_snack_tray_whole_58cf12",Properties:{facing:"north"}},transformation:[0.00000f,0.00000f,-1.00000f,1.67500f,0.00000f,1.00000f,0.00000f,-1.04438f,1.00000f,0.00000f,0.00000f,-1.53750f,0.00000f,0.00000f,0.00000f,1.00000f],brightness:{sky:7,block:9}}
 summon minecraft:block_display -7.3037 101.0300 8.6312 {Tags:["kwt","kwt_build"],block_state:{Name:"kwt:bedroom_bed_snacks_whole_c58f9c",Properties:{facing:"north"}},transformation:[0.00000f,0.00000f,-1.00000f,1.30375f,0.00000f,1.00000f,0.00000f,-1.03000f,1.00000f,0.00000f,0.00000f,-1.63125f,0.00000f,0.00000f,0.00000f,1.00000f],brightness:{sky:7,block:11}}
-summon minecraft:block_display -6.4289 101.1971 12.3486 {Tags:["kwt","kwt_build"],block_state:{Name:"kwt:counter_mug_whole_874706",Properties:{facing:"north"}},transformation:[-0.34202f,0.00000f,-0.93969f,0.61977f,0.00000f,0.78000f,0.00000f,-0.13455f,1.03366f,0.00000f,-0.37622f,-0.35545f,0.00000f,0.00000f,0.00000f,1.00000f]}
+summon minecraft:block_display -6.4266 101.1971 12.3495 {Tags:["kwt","kwt_build"],block_state:{Name:"kwt:counter_mug_whole_f552c5",Properties:{facing:"north"}},transformation:[-0.34202f,0.00000f,-0.93969f,0.61742f,0.00000f,0.78000f,0.00000f,-0.13455f,1.03366f,0.00000f,-0.37622f,-0.35639f,0.00000f,0.00000f,0.00000f,1.00000f]}
 summon minecraft:block_display -5.8062 101.4688 12.3500 {Tags:["kwt","kwt_build"],block_state:{Name:"kwt:workstation_monitor_a_whole_3a2d00",Properties:{facing:"north"}},transformation:[0.76604f,0.00000f,0.64279f,0.00000f,0.00000f,1.00000f,0.00000f,-0.40625f,-0.64279f,0.00000f,0.76604f,0.00000f,0.00000f,0.00000f,0.00000f,1.00000f]}
 summon minecraft:block_display -6.6875 101.4688 12.7125 {Tags:["kwt","kwt_build"],block_state:{Name:"kwt:workstation_monitor_b_whole_6649db",Properties:{facing:"north"}},transformation:[0.99255f,0.00000f,0.12187f,0.00000f,0.00000f,1.00000f,0.00000f,-0.40625f,-0.12187f,0.00000f,0.99255f,0.00000f,0.00000f,0.00000f,0.00000f,1.00000f]}
 summon minecraft:block_display -6.0875 100.9047 11.3812 {Tags:["kwt","kwt_build"],block_state:{Name:"kwt:workstation_chair_whole_50296f",Properties:{facing:"north"}},transformation:[0.06976f,0.00000f,0.99756f,0.00000f,0.00000f,1.00000f,0.00000f,-0.90469f,-0.99756f,0.00000f,0.06976f,0.00000f,0.00000f,0.00000f,0.00000f,1.00000f],brightness:{sky:11,block:8}}

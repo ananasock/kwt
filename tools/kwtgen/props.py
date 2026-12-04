@@ -73,12 +73,11 @@ def bucket_filling(p, rim=7.85):
     return facets
 
 
-
 def bucket(name="bucket", chips=True, striped=False):
     """Small tapered paper bucket, octagonal: white axis faces, red diagonal faces.
     Stands on y=2 with its axis at x=z=8 (centre of a cell). ~6 px tall, 4 px base, 5.6 px top."""
     p = Prop(name, collide=False, sound="wool", label="Snack Bucket")
-    n = 12
+    n = 8 if chips else 12
     y0, h = 2.0, 5.6
 
     def ring(a, ya, yb, thickness, straight, diagonal, lip=None, front=None):
@@ -96,16 +95,19 @@ def bucket(name="bucket", chips=True, striped=False):
              "aabbbm", "aabbbb", "abbbbb", "abbbbb", "abbbbb", "aaaaaa")
     for i in range(n):
         ya, yb = y0 + h * i / n, y0 + h * (i + 1) / n
-        a = 2.0 + 0.8 * (i + 0.5) / n
+        a = (2.0 if chips else 2.30) + (0.8 if chips else .50) * (i + 0.5) / n
         side = Solid(tuple(v + i for v in (138, 128, 106)))
         red = Solid(tuple(v + i for v in (143, 31, 20)))
-        if i == 0:
-            red = side
         front = None
         if chips and not striped:
-            front = pix([paper[i]], {"a": "#ad9c80", "m": "#998a70", "b": "#8c7f67"})
-        if i < 2 and chips and not striped:
+            front = pix([paper[round(i*(len(paper)-1)/(n-1))]], {"a": "#ad9c80", "m": "#998a70", "b": "#8c7f67"})
+        if i == 0 or (chips and i == 1):
             red = side
+        if striped:
+            # Floor bucket has broad red panels and a cream rim folded down in narrow tabs.
+            shell = pix(["wrw" if i > 8 else "rrr"], {"w": "#d5c8aa", "r": "#a52b1d"})
+            ring(a, ya, yb, .20, shell, red if i < 7 else side, lip=side)
+            continue
         ring(a, ya, yb, 0.19, red if striped else side, side if striped else red,
              lip=side if not striped and i < (2 if chips else 1) else None, front=front)
     p.box(6.4, y0, 6.4, 9.6, y0 + 0.25, 9.6, BUCKET_WHITE)
@@ -128,7 +130,7 @@ def color_mug(name="color_mug", art_side="east"):
     p.box(6, 0, 6, 10.5, 5.5, 10.5, w, **{art_side: art})
     p.box(6.5, 5.0, 6.5, 10, 5.52, 10, Solid(MUG_PAL["k"]), down=None)
     # handle on the front
-    p.box(7.6, 1.2, 4.6, 8.9, 4.2, 5.2, w)
+    p.box(7.6, 1.2, 4.52, 8.9, 4.2, 5.13, w)
     p.box(7.6, 3.4, 5.2, 8.9, 4.2, 6, w)
     p.box(7.6, 1.2, 5.2, 8.9, 2.0, 6, w)
     return p
@@ -337,17 +339,6 @@ def sofa(width=39, arm=3.5, arm_depth=12):
     return p
 
 
-def sofa_support(x, z, width=39, arm=3.5, arm_depth=12):
-    """Height of the sofa surface under local point (x along the width, z from the front)."""
-    if not (0 <= x < width and 0.3 <= z < 18):
-        return 0.0
-    if z >= 18 - arm_depth and (x < arm or x >= width - arm):
-        return 18.0
-    if z >= 14:
-        return 19.3
-    return 10.0
-
-
 def bump(nx, nz, peaks, floor=0.0):
     """Smooth height map: max of elliptical bumps (cx, cz, rx, rz, height, sharpness)."""
     jj, ii = np.mgrid[0:nz, 0:nx]
@@ -373,6 +364,10 @@ def arm_throw():
     for x, z, w, top in ((46.3, 41, 1.0, 12.7), (47.3, 42.2, .85, 11.8), (48.15, 44.3, .8, 10.3),
                           (48.95, 46.4, .65, 8.2), (45.4, 52.8, .9, 9.6)):
         p.box(x, 1.8, z, x+w, top, z+7, edge, east=shade, up=light)
+    # On the cushion the same fabric bunches toward the near wrist.
+    for x1, y, z1, x2, z2 in ((32.2, 11.2, 40.6, 44.9, 47.1), (33.1, 12.0, 42.0, 44.2, 47.2),
+                             (34.2, 12.8, 43.0, 43.7, 47.4), (36.0, 13.5, 44.5, 42.9, 47.6)):
+        p.box(x1, 9.9, z1, x2, y, z2, cloth, up=light, north=edge)
     # Narrow overlaps break the long vertical front face without turning it into a staircase.
     for x, z, w, low, high in ((33.7, 56.2, 6.8, 3.1, 10.4), (36.0, 57.3, 4.7, 1.2, 8.0),
                               (38.1, 58.0, 4.4, .8, 4.4), (40.8, 57.3, 1.1, .9, 7.3)):
@@ -644,10 +639,21 @@ def wall_mask():
 
 
 def hall_rack():
-    """Wooden frame with a yellow panel seen at the right edge of the doorway frame."""
+    """Framed yellow textile just beyond the doorway, local origin at the bottom left."""
     p = Prop("hall_rack", label="Hall Rack")
-    p.box(0, 0, 0, 1.2, 42, 1.2, M.WOOD_DK)
-    for y in (0, 12.5, 26, 39.5):
-        p.box(0, y, 0, 9, y + 1.4, 1.2, M.WOOD_DK)
-    p.box(1.2, 1.4, 0.6, 9, 42, 1.0, Solid("#e2aa1c"))
+    p.box(0, 0, 0, 8.75, .64, 1.05, "#886c43", south="#8e7143")
+    p.box(0, .64, 0, .82, 41, .96, "#866a3f", east="#684b30")
+    for k in range(16):
+        bottom = .68 + k*2.50
+        p.box(.04, bottom, .97, .82, bottom+.54, 1.055, "#4d402b")
+    return p
+
+
+def hall_textile():
+    p = Prop("hall_textile", hidden=True, collide=False, label="Yellow Hall Textile")
+    pattern = ("aaabaaba", "aabbaabb", "aabaaaba", "aaabaaca", "babbaaaa", "baabaaaa",
+               "aaabbaba", "aabaadaa", "abaacaaa", "aaabaaaa", "abaaaaba", "babbaabb")
+    yellow = pix(pattern, dict(a="#ffb600", b="#d89900", c="#ab3405", d="#615727"))
+    p.box(.82, .63, .08, 8.75, 30.5, .82, "#e7a500", south=yellow)
+    p.box(.82, .64, .83, 8.7, .80, .86, "#ba8021")
     return p

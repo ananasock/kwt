@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "kwt:block/hall_textile_whole_85be77"}, "facing=east": {"model": "kwt:block/hall_textile_whole_85be77", "y": 90}, "facing=south": {"model": "kwt:block/hall_textile_whole_85be77", "y": 180}, "facing=west": {"model": "kwt:block/hall_textile_whole_85be77", "y": 270}}}

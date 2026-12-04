@@ -6,7 +6,7 @@ local point so that poses are plain joint rotations. Skin pixels are painted her
 import numpy as np
 from PIL import Image
 
-from .core import Img, Prop, Solid, mat_r, mat_t
+from .core import Img, Prop, Solid, mat_r, mat_s, mat_t
 
 HAIR = (62, 38, 14)
 HAIR_DK = (44, 26, 8)
@@ -173,7 +173,7 @@ class Actor:
 
     def pose(self, scene, group, pos, yaw=0, *, body=(0, 0, 0), head=(0, 0, 0), arm_r=(0, 0, 0), arm_l=(0, 0, 0),
              fore_r=(0, 0, 0), fore_l=(0, 0, 0), leg_r=(0, 0, 0), leg_l=(0, 0, 0), shin_r=(0, 0, 0),
-             shin_l=(0, 0, 0), hip=12.0, extras=(), bright=False, neck_offset=(0, 0, 0)):
+             shin_l=(0, 0, 0), hip=12.0, extras=(), bright=False, neck_offset=(0, 0, 0), arm_scale=(1, 1, 1)):
         """Angles are (pitch, yaw, roll) in degrees; pitch > 0 swings a limb forward, roll > 0
         swings toward the figure's right. `hip` is the hip height above `pos`. `extras` are
         (prop, attach, matrix) with attach in {"root", "body", "hand_r", "hand_l"}."""
@@ -191,7 +191,7 @@ class Actor:
         show(self.head, neck @ mat_t(-8, -4, -8))
         frames = {"root": root, "body": torso}
         for side, sx, up, fore in (("r", 1, arm_r, fore_r), ("l", -1, arm_l, fore_l)):
-            shoulder = torso @ mat_t(6 * sx, 10, 0) @ self.rot(*up)
+            shoulder = torso @ mat_t(6 * sx, 10, 0) @ self.rot(*up) @ mat_s(*arm_scale)
             show(self.upper_arm, shoulder @ mat_t(-8, -12, -8))  # shoulder joint 2 px below the top
             elbow = shoulder @ mat_t(0, -4, 0) @ self.rot(*fore)
             show(self.lower_arm, elbow @ mat_t(-8, -8, -8))
