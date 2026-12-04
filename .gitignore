@@ -1,0 +1,15 @@
+# Gradle / Loom
+.gradle/
+build/
+run/
+out/
+# scratch renders, job files, logs
+work/
+# python
+__pycache__/
+*.pyc
+# IDE
+.idea/
+*.iml
+.vscode/
+.hoplite/

@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "kwt",
+  "version": "${version}",
+  "name": "KWT Scene",
+  "description": "Custom prop blocks, a posed character and camera presets that rebuild the apartment scene from the reference frames.",
+  "authors": ["ananasock"],
+  "environment": "*",
+  "entrypoints": {
+    "main": ["io.github.ananasock.kwt.KwtMod"],
+    "client": ["io.github.ananasock.kwt.client.KwtClient"]
+  },
+  "mixins": [
+    {
+      "config": "kwt.client.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=0.14.21",
+    "minecraft": "~1.20.1",
+    "java": ">=17",
+    "fabric-api": "*"
+  }
+}

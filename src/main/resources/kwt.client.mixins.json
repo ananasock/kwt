@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "package": "io.github.ananasock.kwt.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "client": ["GameRendererMixin"],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
