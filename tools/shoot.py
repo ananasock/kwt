@@ -36,10 +36,8 @@ def main():
     index = json.loads(INDEX.read_text())
     job = {"out": str(Path(args.out).resolve())}
     if args.reload:
-        # The dev client reads mod resources from build/resources/main.
-        dst = ROOT / "build/resources/main"
-        subprocess.run(["rsync", "-a", "--delete", "--exclude", "fabric.mod.json", "--exclude", "*.mixins.json",
-                        str(ROOT / "src/generated/resources") + "/", str(dst) + "/"], check=False)
+        # Include authored shaders as well as generated models; let Gradle own its output tree.
+        subprocess.run([str(ROOT / "gradlew"), "processResources", "--console=plain"], cwd=ROOT, check=True)
         job["reloadResources"] = True
         job["reloadData"] = True
     commands = []

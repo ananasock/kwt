@@ -39,15 +39,18 @@ public class KwtClient implements ClientModInitializer {
             float[] key = {buf.readFloat(), buf.readFloat(), buf.readFloat()};
             float[] fill = {buf.readFloat(), buf.readFloat(), buf.readFloat()};
             double roll = buf.isReadable(Double.BYTES) ? buf.readDouble() : 0;
-            client.execute(() -> applyCamera(client, fov, gamma, roll, Float.isNaN(key[0]) ? null : key, fill));
+            String shot = buf.isReadable() ? buf.readUtf() : null;
+            client.execute(() -> applyCamera(client, fov, gamma, roll, Float.isNaN(key[0]) ? null : key, fill, shot == null ? null : KwtMod.INDEX.shot(shot)));
         });
-        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> applyCamera(client, -1, -1, 0, null, null));
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> applyCamera(client, -1, -1, 0, null, null, null));
 
+        SceneLook.init();
         ShotService.init();
     }
 
     /** Switches the camera overrides of a shot on; a negative fov switches them off again. */
-    public static void applyCamera(Minecraft client, double fov, double gamma, double roll, float[] key, float[] fill) {
+    public static void applyCamera(Minecraft client, double fov, double gamma, double roll, float[] key, float[] fill, SceneIndex.Shot shot) {
+        SceneLook.select(shot);
         fovOverride = fov;
         rollOverride = fov > 0 ? roll : 0;
         if (fov > 0 && gamma >= 0) {

@@ -61,3 +61,7 @@ beside the current Minecraft captures. Reproduce it with `tools/render.sh all`, 
   revised the glasses, skin, sweater and snack bucket. Built the jar and checked the posed models
   with Minecraft's model baker, then regenerated the resources and rendered all four presets
   in the real client. The shoulder and hand shapes read better; directional light is still flat.
+- **6 — world lighting and focus.** Added soft lamp visibility and local contact shading baked
+  from the posed geometry, plus distance-based lens focus. The TV glass keeps its own exposure.
+  All four presets ran in the real client; occlusion of the frame 3 left hand by the cushion,
+  blanket shape and several lighting/material mismatches are still visible.

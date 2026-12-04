@@ -446,7 +446,7 @@ class Scene:
         return self.origin + self.turn_point(p) / 16
 
     # -- output
-    def compile(self, out_dir):
+    def compile(self, out_dir, *, bake_lighting=None):
         out = Path(out_dir)
         assets, data = out / "assets/kwt", out / "data/kwt"
         for d in (assets, data):
@@ -592,6 +592,8 @@ class Scene:
         (data / "functions/build.mcfunction").write_text("\n".join(build) + "\n")
         (data / "functions/clear.mcfunction").write_text("\n".join(clear) + "\n")
 
+        if bake_lighting is not None:
+            bake_lighting(self, assets)
         index = {"blocks": list(defs.values()), "shots": self.shots}
         (out / "kwt_index.json").write_text(json.dumps(index, separators=(",", ":")))
         return {"blocks": len(defs), "cells": len(placed), "textures": len(self.textures.images),

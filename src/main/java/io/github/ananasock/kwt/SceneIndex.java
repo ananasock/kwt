@@ -23,6 +23,11 @@ public final class SceneIndex {
         public float[][] shape;
     }
 
+    public static final class Look {
+        public float[] origin, size, key, fill, keyColour, fillColour, ambient;
+        public float focus, aperture;
+    }
+
     public static final class Shot {
         public String name;
         /** Camera (eye) position. */
@@ -39,6 +44,7 @@ public final class SceneIndex {
         public float[] key;
         public float[] fill;
         public String[] pre = new String[0];
+        public Look look;
     }
 
     public List<BlockDef> blocks = new ArrayList<>();

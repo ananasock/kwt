@@ -99,3 +99,10 @@ The frames are graded very dark with one warm bright subject (`tools/sample_colo
 sampled values). Used so far: night, "moody" brightness (gamma 0), an invisible light block over the
 rug as TV glow, the figure rendered with a fixed light level per pose, and the entity light
 directions replaced per shot so the figure is lit from the TV (`LightingMixin`).
+
+The shot look adds a finer lighting field, baked from the same cuboids and display transforms as
+Minecraft (including the current pose). Each model pixel stores visibility to the TV/window and
+fill light, local openness, and whether it lies on the luminous TV glass. It contains no camera
+colours or reference pixels. A depth-aware world-render pass applies that field to the live game:
+receivers and shadows remain in world space if you move the camera. A second pass focuses the lens
+at the subject distance. Neither pass touches the HUD; leaving the preset releases its render target.
