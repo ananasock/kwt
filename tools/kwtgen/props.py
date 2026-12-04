@@ -137,10 +137,10 @@ def crumbs(name, colors, n, spread, seed, size=(0.8, 1.6)):
 def fridge(width=11.4):
     """Slim two-door fridge, 12 deep (x) and `width` wide (z), doors on the front (-z)."""
     p = Prop("fridge", sound="metal", label="Fridge")
-    p.box(0, 0, 0.6, 11, 32, width, M.WHITE)
-    p.box(0, 23.5, 0.2, 11, 24.2, 0.6, M.OFFWHITE)
-    p.box(0, 24.2, 0, 12, 32, 0.6, M.WHITE)  # freezer door, proud of the body on the open side
-    p.box(0, 0.5, 0, 11.6, 23.5, 0.6, M.WHITE)
+    p.box(0, 0, 0.6, 11, 32, width, M.FRIDGE_BODY)
+    p.box(0, 23.5, 0.2, 11, 24.2, 0.6, M.FRIDGE_TRIM)
+    p.box(0, 24.2, 0, 12, 32, 0.6, M.FRIDGE_DOOR)  # freezer door, proud of the body on the open side
+    p.box(0, 0.5, 0, 11.6, 23.5, 0.6, M.FRIDGE_DOOR)
     p.box(5.0, 25.9, -0.12, 6.2, 30.0, 0, M.GREY)
     p.box(5.0, 17.9, -0.12, 6.2, 21.6, 0, M.GREY)
     return p
@@ -194,18 +194,19 @@ def backsplash(length=64, height=12.4):
 
 def wall_cabinet(width=16, height=13.4, tray=True):
     p = Prop(f"wall_cabinet_{int(width)}", label="Wall Cabinet")
-    p.box(0, 0, 0.4, width, height, 7, M.CAB_LIGHT)
-    p.box(0.3, 0.3, 0, width - 0.3, height - 0.3, 0.4, M.CAB_LIGHT2)
+    p.box(0, 0, 0.4, width, height, 7, M.KITCHEN_CAB_BODY, up=M.KITCHEN_CAB_TOP)
+    p.box(0.3, 0.3, 0, width - 0.3, height - 0.3, 0.4, M.KITCHEN_CAB_FRONT,
+          up=M.KITCHEN_CAB_TOP)
     p.box(2, 0.9, -0.1, width - 2, 1.7, 0, M.SLOT)
     if tray:
-        p.box(1.5, height, 1, width - 2.5, height + 2.2, 6, M.CAB_LIGHT2)
+        p.box(1.5, height, 1, width - 2.5, height + 2.2, 6, M.KITCHEN_CAB_TOP)
     return p
 
 
 def hood(width=16, height=27.6):
     p = Prop("range_hood", sound="metal", label="Range Hood")
-    p.box(0, 1, 0.8, width, height, 8.8, M.CAB_LIGHT)
-    p.box(0, 0, 0, width, 1.2, 8.8, M.CAB_LIGHT2)
+    p.box(0, 1, 0.8, width, height, 8.8, M.KITCHEN_CAB_BODY, up=M.KITCHEN_CAB_TOP)
+    p.box(0, 0, 0, width, 1.2, 8.8, M.KITCHEN_CAB_FRONT, up=M.KITCHEN_CAB_TOP)
     p.box(1, -0.05, 1, width - 1, 0, 7.8, M.SLOT)
     for x in (width - 3.4, width - 2.0):
         p.box(x, 1.7, 0.6, x + 1, 2.7, 0.8, M.SLOT)
@@ -347,7 +348,17 @@ def rug(nx=28, nz=44):
 
 def blinds(length, height):
     p = Prop("blinds", collide=False, label="Wooden Blinds")
-    p.box(0, 0, 0, length, height, 0.5, M.BLINDS)
+    p.box(0, 0, 0, length, height, 0.16, M.BLIND_GAP)
+    count = max(1, int(round(height / 3.5)))
+    pitch = height / count
+    slat_height = min(2.1, pitch * 0.6)
+    for i in range(count):
+        y0 = i * pitch
+        y1 = min(height, y0 + slat_height)
+        face = M.BLIND_SLAT if i % 3 else M.BLIND_SLAT_ALT
+        p.box(0, y0, 0.1, length, y1, 0.5, face,
+              up=M.BLIND_SLAT_HIGHLIGHT, down=M.BLIND_SLAT_UNDERSIDE,
+              north=M.BLIND_GAP, south=face)
     return p
 
 
@@ -362,14 +373,14 @@ def header(length):
 def tv_stand():
     """White two-tier media console, 38 wide and 6 deep. Local x grows to the viewer's left."""
     p = Prop("tv_stand", label="TV Stand")
-    w = M.WHITE
-    p.box(0, 5.9, 0, 38, 8.15, 6, w)  # lower shelf
-    p.box(1.9, 2.5, 0.5, 36.1, 3.8, 6, w)  # bottom board
-    p.box(0, 0, 0, 1.9, 5.9, 6, w)
-    p.box(36.1, 0, 0, 38, 5.9, 6, w)
-    p.box(22.3, 8.15, 1, 24.2, 12.55, 5, w)  # the visible support
-    p.box(13.8, 8.15, 1, 15.7, 12.55, 5, w)
-    p.box(10.5, 12.55, 0, 27.5, 13.8, 6, w)  # top shelf
+    body, front, top = M.TV_STAND_BODY, M.TV_STAND_FRONT, M.TV_STAND_TOP
+    p.box(0, 5.9, 0, 38, 8.15, 6, body, up=top, north=front, south=front)  # lower shelf
+    p.box(1.9, 2.5, 0.5, 36.1, 3.8, 6, body, up=top, north=front, south=front)  # bottom board
+    p.box(0, 0, 0, 1.9, 5.9, 6, body, up=top, north=front, south=front)
+    p.box(36.1, 0, 0, 38, 5.9, 6, body, up=top, north=front, south=front)
+    p.box(22.3, 8.15, 1, 24.2, 12.55, 5, body, up=top, north=front, south=front)  # the visible support
+    p.box(13.8, 8.15, 1, 15.7, 12.55, 5, body, up=top, north=front, south=front)
+    p.box(10.5, 12.55, 0, 27.5, 13.8, 6, body, up=top, north=front, south=front)  # top shelf
     return p
 
 
