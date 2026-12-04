@@ -13,6 +13,8 @@ import org.joml.Vector3f;
 public class KwtClient implements ClientModInitializer {
     /** Vertical FOV in degrees while a camera shot is active, otherwise negative. */
     public static volatile double fovOverride = -1;
+    /** Clockwise image-space roll in degrees for the active shot, otherwise zero. */
+    public static volatile double rollOverride;
     /** Entity light directions of the active shot (see LightingMixin), or null for vanilla. */
     public static volatile Vector3f keyLight;
     public static volatile Vector3f fillLight;
@@ -32,17 +34,19 @@ public class KwtClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(KwtMod.CAMERA_PACKET, (client, handler, buf, responseSender) -> {
             double fov = buf.readDouble();
             double gamma = buf.readDouble();
+            double roll = buf.readDouble();
             float[] key = {buf.readFloat(), buf.readFloat(), buf.readFloat()};
             float[] fill = {buf.readFloat(), buf.readFloat(), buf.readFloat()};
-            client.execute(() -> applyCamera(client, fov, gamma, Float.isNaN(key[0]) ? null : key, fill));
+            client.execute(() -> applyCamera(client, fov, gamma, roll, Float.isNaN(key[0]) ? null : key, fill));
         });
 
         ShotService.init();
     }
 
     /** Switches the camera overrides of a shot on; a negative fov switches them off again. */
-    public static void applyCamera(Minecraft client, double fov, double gamma, float[] key, float[] fill) {
+    public static void applyCamera(Minecraft client, double fov, double gamma, double roll, float[] key, float[] fill) {
         fovOverride = fov;
+        rollOverride = fov > 0 ? roll : 0;
         if (gamma >= 0) client.options.gamma().set(gamma);
         if (fov > 0 && key != null && fill != null) {
             keyLight = new Vector3f(key[0], key[1], key[2]);
