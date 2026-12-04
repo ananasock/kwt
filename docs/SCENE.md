@@ -106,3 +106,5 @@ fill light, local openness, and whether it lies on the luminous TV glass. It con
 colours or reference pixels. A depth-aware world-render pass applies that field to the live game:
 receivers and shadows remain in world space if you move the camera. A second pass focuses the lens
 at the subject distance. Neither pass touches the HUD; leaving the preset releases its render target.
+
+In the doorway shot the counter front passes (349, 392) and (420, 387) at drawer/oven seams, and ends at (471, 383). Back-projecting to counter height gives a roughly 35 px run at x 9.8, starting at z 29. A shallower return supports the dishes against the west wall. The living-room blind pitch measures about 2.32 px on the rectified window plane; its cool sash is visible through the gaps.

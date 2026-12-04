@@ -177,43 +177,70 @@ def fridge(width=11.4):
     return p
 
 
+def _cup(p, x, y, z, width, height, glaze):
+    rim = .24
+    p.box(x, y, z, x+width, y+height, z+width, glaze, up="#817f72")
+    for a, b, c, d in ((0, 0, width, rim), (0, width-rim, width, width),
+                       (0, rim, rim, width-rim), (width-rim, rim, width, width-rim)):
+        p.box(x+a, y+height, z+b, x+c, y+height+.16, z+d, glaze)
+    for dy in (.3, height-.85):
+        p.box(x+width, y+dy, z+.65, x+width+.72, y+dy+.36, z+1.15, glaze)
+    p.box(x+width+.44, y+.3, z+.65, x+width+.72, y+height-.49, z+1.15, glaze)
+
+
 def fridge_rack(width=11.4):
     """Wooden two-level rack on top of the fridge with storage boxes (y=0 is the fridge top)."""
     p = Prop("fridge_rack", label="Storage Rack")
-    for y in (4, 12):
-        p.box(0, y, 0, 12, y + 1, width, M.WOOD, down=M.WOOD_DK)
-    for x, z in ((11.2, width - 0.8), (11.2, 0), (0, width - 0.8), (0, 0)):
-        p.box(x, 0, z, x + 0.8, 13, z + 0.8, M.WOOD)
-    p.box(2, 5, 2, 6, 9, 6, M.WHITE2)
-    p.box(6.5, 5, 3, 10, 8, 7.5, M.OFFWHITE)
-    p.box(3, 9, 3, 5.5, 11, 5.5, M.WHITE)
-    p.box(2, 13, 1.5, 9, 16.5, 7, M.GREY)
-    p.box(3, 16.5, 2.5, 7.5, 18.5, 6, M.OFFWHITE)
+    for y in (3.3, 10.7):
+        p.box(0, y, 0, 12, y + .75, width, M.WOOD, down=M.WOOD_DK)
+    # The front is open: the slim uprights sit behind the cups, not across their silhouettes.
+    for x, z in ((.3, width-1), (11.15, width-1), (.3, .35)):
+        p.box(x, 0, z, x+.66, 11.6, z+.66, M.WOOD)
+    for x, z, height in ((1.0, 1.25, 3.45), (4.15, 1.9, 4.15), (7.55, 1.9, 3.8),
+                          (3.2, 6.0, 3.85), (7.0, 5.7, 4.15)):
+        _cup(p, x, 4.05, z, 2.15, height, "#c3c8bb")
+    for x in (1.2, 6.25):
+        p.box(x, 11.45, 1.1, x+3.8, 13.7, 6.9, M.GREY, up=M.WHITE2)
+        p.box(x-.10, 13.7, 1, x+3.9, 14.1, 7, M.OFFWHITE)
     return p
 
 
-def base_cabinet(kind="drawers"):
-    """16 wide, 12 deep, 15 high floor unit."""
+def base_cabinet(kind, width=11.5):
     p = Prop("cabinet_" + kind, label="Kitchen " + kind.title())
-    p.box(0, 1.5, 0.5, 16, 15, 12, M.CAB_DARK)
-    p.box(0.5, 0, 1.5, 15.5, 1.5, 12, M.CAB_DARK2)
+    p.box(0, 1.3, .5, width, 15, 9.25, M.CAB_DARK)
+    p.box(.3, 0, 1.1, width-.3, 1.3, 9.25, M.CAB_DARK2)
     if kind == "oven":
-        p.box(0.4, 12.6, 0, 15.6, 14.6, 0.5, M.DARK)
-        for x in (2.5, 5, 11, 13.5):
-            p.box(x - 0.5, 13.1, -0.25, x + 0.5, 14.1, 0, M.CAB_HANDLE)
-        p.box(0.4, 1.8, 0, 15.6, 12.2, 0.5, M.CAB_DARK2)
-        p.box(2, 3.2, -0.05, 14, 9.6, 0, M.BLACK)
-        p.box(2, 10.8, -0.6, 14, 11.3, 0, M.CAB_HANDLE)
+        p.box(.16, 12.4, 0, width-.16, 14.7, .5, "#697479")
+        p.box(.6, 13.0, -.05, width-.6, 14.05, 0, "#263036")
+        p.box(.20, 1.6, 0, width-.20, 12, .5, M.CAB_DARK2)
+        glass = pix(["ffffffffff", "lmmmmmmmml", "lmsmmmssml", "lmmssssmml", "llllmlllll"],
+                    dict(f="#65747a", l="#384348", m="#46565b", s="#778488"))
+        p.box(.9, 3.0, -.08, width-.9, 9.8, 0, M.METAL, north=glass)
+        p.box(1.45, 10.0, -.45, width-1.45, 10.77, 0, "#abb0ad", down="#59646a")
     else:
-        for y1, y2 in ((1.8, 5.6), (6.0, 10.0), (10.4, 14.6)):
-            p.box(0.4, y1, 0, 15.6, y2, 0.5, M.CAB_DARK)
-            p.box(3, y2 - 1.0, -0.3, 13, y2 - 0.5, 0, M.CAB_HANDLE)
+        for y1, y2 in ((1.55, 5.6), (5.88, 10), (10.24, 14.8)):
+            p.box(.18, y1, 0, width-.18, y2, .5, M.CAB_DARK)
+            p.box(1.0, y2-2.08, -.08, width-1.0, y2-.95, 0, "#212c30", up="#354148")
     return p
 
 
-def counter(length=64):
+def counter(length, depth=9.85):
     p = Prop("counter", label="Counter Top")
-    p.box(0, 0, 0, length, 1, 13, M.COUNTER)
+    p.box(0, 0, 0, length, .88, depth, M.COUNTER, down=M.WOOD_DK)
+    p.box(0, .88, 0, length, 1, depth, "#c4b68f")
+    return p
+
+
+def coffee_rack():
+    p = Prop("coffee_rack", collide=False, label="Coffee Station")
+    wood, edge = "#b9a16c", "#927345"
+    for x, z in ((0, 0), (8.7, 0), (.4, 5.8), (8.7, 5.8)):
+        p.box(x, 0, z, x+.42, 10.2, z+.47, edge)
+    for h in (4.25, 9.35):
+        p.box(-.25, h, -.2, 9.35, h+.49, 6.35, wood, down=edge)
+    _cup(p, 2.0, 4.74, 2.9, 1.75, 2.5, "#bfc2b9")
+    for i, w in enumerate((2.6, 2.65, 2.45)):
+        p.box(6.5-w/2, 4.74+i*.26, 3.1, 6.5+w/2, 4.95+i*.26, 5.8, M.WHITE2, up=M.WHITE)
     return p
 
 
@@ -246,12 +273,12 @@ def hood(width=16, height=27.6):
 
 def cooktop():
     p = Prop("cooktop", collide=False, sound="metal", label="Cooktop")
-    p.box(1, 0, 2, 15, 0.3, 11, M.BLACK)
-    for x, z in ((4, 4.5), (11, 4.5), (4, 8.5), (11, 8.5)):
-        p.box(x - 1.3, 0.3, z - 1.3, x + 1.3, 0.4, z + 1.3, M.DARK)
-    # frying pan with a handle pointing at the room
-    p.box(8.6, 0.4, 2.6, 13.4, 1.4, 7.0, M.DARK, up=M.BLACK)
-    p.box(10.5, 0.9, 0.2, 11.5, 1.3, 2.6, M.DARK)
+    p.box(0, 0, 0, 10.2, .25, 8.2, "#333d3e")
+    for x, z in ((2.4, 2.1), (7.5, 2.2), (2.4, 6), (7.5, 6)):
+        p.box(x-1.45, .25, z-1.5, x+1.45, .38, z+1.5, M.DARK)
+    p.box(4.7, .38, 1.4, 8.8, 1.16, 5.55, "#3a3d38", up="#1d2827")
+    p.box(4.25, 1.16, 1.10, 9.25, 1.97, 5.85, "#404441", up="#292d26")
+    p.box(6.1, 1.21, 5.8, 6.85, 1.64, 8.5, "#393e39")
     return p
 
 
@@ -263,10 +290,11 @@ def counter_shelf():
             p.box(x, 0, z, x + 1, 11.6, z + 1, M.WOOD_DK)
     for y in (5.2, 10.2):
         p.box(0, y, 0, 13, y + 1, 9, M.WOOD, down=M.WOOD_DK)
-    p.box(2, 6.2, 2, 5.5, 9.6, 6, M.WHITE)
-    p.box(7, 6.2, 2.5, 11.5, 7.6, 6.5, M.WHITE2)
-    p.box(7.6, 7.6, 3.1, 10.9, 8.4, 5.9, M.WHITE)
-    p.box(3, 11.2, 2, 9, 12.4, 6, M.OFFWHITE)
+    _cup(p, 1.5, 6.2, 1.5, 2.3, 3.1, "#c2c7ba")
+    _cup(p, 5.2, 6.2, 3.3, 2.4, 3.25, "#acbec3")
+    for i, width in enumerate((4.3, 4.65, 4.4)):
+        p.box(9-width/2, 6.2+i*.48, 1.8, 9+width/2, 6.64+i*.48, 6.2, M.WHITE2, up=M.OFFWHITE)
+    p.box(3, 11.2, 2, 8.6, 12.4, 6, M.OFFWHITE, down=M.GREY)
     return p
 
 
@@ -373,37 +401,63 @@ def throw_blanket():
 def rug(nx=28, nz=44):
     """Yellow rug with an olive meander border (x is the short side)."""
     p = Prop("rug_yellow", collide=False, sound="wool", label="Yellow Rug")
-    field, field2 = (236, 180, 28), (226, 168, 20)
-    edge, key, line = (112, 92, 22), (218, 172, 40), (176, 122, 26)
+    field, field2 = (229, 169, 37), (208, 148, 26)
+    edge, key, line = (103, 74, 34), (187, 143, 57), (146, 89, 37)
+    rng = np.random.default_rng(34)
     arr = np.zeros((nz, nx, 3), dtype=np.uint8)
     for j in range(nz):
         for i in range(nx):
-            d = min(i, j, nx - 1 - i, nz - 1 - j)
+            d = min(i, j, nx-1-i, nz-1-j)
             if d < 3:
-                c = key if (d == 1 and ((i + j) // 2) % 2 == 0) else edge
+                c = key if (d == 1 and ((i+j)//2) % 2 == 0) else edge
             elif d == 3:
                 c = line
             else:
-                c = field if (i + j) % 2 else field2
-            arr[j, i] = c
+                c = field if (i//2 + j//2) % 2 else field2
+            arr[j, i] = np.array(c) * rng.uniform(.89, 1.055)
+    for x in range(1, nx-1, 3):
+        p.box(x, .06, nz, x+1.55, .31, nz+.8, key if x % 2 else edge)
     p.box(0, 0, 0, nx, 0.5, nz, Solid(edge), up=Img(Image.fromarray(arr, "RGB")))
     return p
 
 
 # --------------------------------------------------------------------------- window wall
 
+def living_window():
+    p = Prop("living_window", collide=False, label="Living Room Window")
+    for x in (4.2, 8.2, 19.9, 48.8, 76.3):
+        p.box(x, 5.7, -2.0, x+1.15, 48.5, -.64, "#8b999b", south="#a4ada7")
+    for y in (6.1, 18.9, 31.5, 44.7):
+        p.box(4.2, y, -2.35, 77.5, y+.77, -.91, "#818e8f", up="#afbab8")
+    p.box(3.2, 4.9, -6, 78.0, 6.15, .10, "#7d8c87", up="#a3b3aa")
+    return p
+
+
+def night_view():
+    p = Prop("living_courtyard", collide=False, label="Dusk Courtyard")
+    sky = np.linspace((81, 105, 116), (53, 75, 85), 48).astype(np.uint8)[:, None, :]
+    p.box(-16, 3, -35, 104, 67, -34.5, "#29393f", south=Img(Image.fromarray(sky)))
+    for x, z, w, h in ((-12, -30, 26, 32), (15, -31.5, 23, 26), (37, -30, 31, 34), (70, -32, 29, 27)):
+        p.box(x, 1, z, x+w, h, z+.7, "#435355", south="#475858")
+        p.box(x-.4, h, z-.3, x+w+.4, h+1., z+1.2, "#5d6c69")
+        for i in range(2, w-3, 7):
+            for y in range(5, h-4, 7):
+                p.box(x+i, y, z+.71, x+i+2.5, y+3, z+.76, "#33474a")
+    return p
+
+
 def blinds(length, height):
     p = Prop("blinds", collide=False, label="Wooden Blinds")
-    count = max(1, int(round(height / 2)))
-    pitch = height / count
-    slat_height = pitch * 0.63
-    for i in range(count):
-        y0 = i * pitch
-        y1 = min(height, y0 + slat_height)
+    # Slat centres repeat about every 2.32 model pixels on the rectified window plane.
+    for i in range(20):
+        y = .28 + i * 2.32
+        if y + 1.1 > height:
+            break
         face = M.BLIND_SLAT if i % 3 else M.BLIND_SLAT_ALT
-        p.box(0, y0, 0, length, y1, 0.55, face,
-              up=M.BLIND_SLAT_HIGHLIGHT, down=M.BLIND_SLAT_UNDERSIDE,
-              north=face, south=face)
+        p.box(0, y, .05, length, y+.88, .56, face, up=M.BLIND_SLAT_HIGHLIGHT, down=M.BLIND_SLAT_UNDERSIDE)
+        p.box(0, y+.88, .17, length, y+1.1, .57, M.BLIND_SLAT_HIGHLIGHT, down=face)
+    for x in (10, 32, 57, 74):
+        p.box(x, 0, .52, x+.32, height, .79, "#6b6355")
     return p
 
 

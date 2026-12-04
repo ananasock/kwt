@@ -1,0 +1,1 @@
+{"parent":"minecraft:block/block","textures":{"t0":"kwt:block/c_29393f","t1":"kwt:block/i_2f426a0d2396","particle":"kwt:block/c_29393f"},"elements":[{"from":[2.5,3,0],"to":[3,16,8],"faces":{"south":{"uv":[0,0,16,16],"texture":"#t0"},"west":{"uv":[0.9333,12.75,1,16],"texture":"#t1"},"east":{"uv":[0,0,16,16],"texture":"#t0"},"down":{"uv":[0,0,16,16],"texture":"#t0"}}}]}

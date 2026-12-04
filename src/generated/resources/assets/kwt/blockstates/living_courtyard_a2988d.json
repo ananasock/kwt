@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "kwt:block/living_courtyard_a2988d"}, "facing=east": {"model": "kwt:block/living_courtyard_a2988d", "y": 90}, "facing=south": {"model": "kwt:block/living_courtyard_a2988d", "y": 180}, "facing=west": {"model": "kwt:block/living_courtyard_a2988d", "y": 270}}}

@@ -65,3 +65,8 @@ beside the current Minecraft captures. Reproduce it with `tools/render.sh all`, 
   from the posed geometry, plus distance-based lens focus. The TV glass keeps its own exposure.
   All four presets ran in the real client; occlusion of the frame 3 left hand by the cushion,
   blanket shape and several lighting/material mismatches are still visible.
+- **7 — sofa and snacks.** Replaced the round blanket mound with hanging folds, brought the
+  left hand out of the cushion, and gave the chips individual orientations around the rim.
+- **8 — kitchen and blinds.** Fitted the oven, drawers and end rack to the doorway view; added
+  glazed tile, mugs, pan, window sash, dusk courtyard and measured blind spacing. Rendered and
+  compared all four shots, with no camera changes.

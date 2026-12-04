@@ -15,7 +15,6 @@ ORIGIN = (0, 100, 0)  # world block of the scene origin
 
 # Living room interior, from the metrology of frames 2-4 (docs/SCENE.md).
 LW, LD, H = 80, 75, 56
-KITCHEN_D = 12
 FRIDGE_Z = 63.6  # north face of the fridge; it fills the rest of the wall up to the south wall
 # Hall south of the living room. Its west wall continues the edge of the kitchen floor strip.
 HALL_W, HALL_E, HALL_S = 16, 76, 160
@@ -24,7 +23,7 @@ SOUTH_T = 16  # thickness of the wall between living room and hall
 
 SOFA_X0, SOFA_Z0, SOFA_W = 27, 10, 39
 SEAT_TOP, SEAT_FRONT = 10, SOFA_X0 + 18
-WIN = (14, 6, 78, 48)  # window opening behind the blinds: x1, y1, x2, y2
+WIN = (4, 6, 78, 48)  # window opening behind the blinds: x1, y1, x2, y2
 # Entity lighting for the living room shots: key from the TV, weak fill from above.
 TV_KEY = dict(key=(1.0, 0.3, 0.08), fill=(-0.1, 0.45, 0.0))
 
@@ -57,19 +56,21 @@ def shell():
 
 def living_room(scene):
     east, south, west = 1, 2, 3  # quarter turns that make a prop face that way
-    d = KITCHEN_D
-    # --- kitchen along the west wall, units facing east
-    for z, kind in ((0, "drawers"), (16, "drawers"), (32, "oven"), (48, "drawers")):
+    # The front edge meets the fridge at z=64; its end and two drawer seams fix the run length.
+    for z, kind in ((29, "drawers"), (40.5, "oven"), (52, "drawers")):
         scene.place(P.base_cabinet(kind), 0, 0, z, east)
-    scene.place(P.counter(64), 0, 15, 0, east)
-    scene.place(P.backsplash(64, 12.4), 0, 16, 0, east)
+    scene.place(P.counter(34.6), 0, 15, 29, east)
+    scene.place(P.counter(25, depth=5.8), 0, 15, 4, east)
+    scene.place(P.backsplash(62, 12.4), 0, 16, 2, east)
     scene.place(P.wall_cabinet(16, 13.4), 0, 28.5, 43, east)
     scene.place(P.wall_cabinet(12, 12, tray=True), 0, 29, 5, east)
     scene.place(P.hood(16, H - 28.4), 0, 28.4, 18, east)
-    scene.place(P.cooktop(), 2, 16, 19, east)
-    scene.place(P.counter_shelf(), 2, 16, 1, east)
-    scene.place(P.dish_stack(), 2, 16, 48, east)
-    scene.place(P.color_mug("color_mug"), 0, 16, 8.5, anchor="origin")
+    scene.place(P.cooktop(), .8, 16, 41.2, east)
+    scene.place(P.counter_shelf(), 0, 16, 3, east)
+    scene.place(P.coffee_rack(), .18, 16, 28.8, anchor="origin")
+    scene.place(P.dish_stack(), 1, 16, 55, east)
+    mug = P.color_mug("counter_mug", art_side="south")
+    scene.display(mug, mat_t(6.4, 16, 35.2) @ mat_s(.74, .68, .74) @ mat_t(-8, 0, -8))
     scene.place(P.fridge(LD - FRIDGE_Z), 0, 0, FRIDGE_Z - 0.12)
     scene.place(P.fridge_rack(LD - FRIDGE_Z), 0, 32, FRIDGE_Z)
     scene.place(P.pendant_lamp(H - 43.5 - 6.4), 6 - 8, 43.5, 36 - 8, anchor="origin")
@@ -84,8 +85,8 @@ def living_room(scene):
     scene.place(P.rug(28, 44), 47, 0, 13.5)
 
     # --- window wall
-    for prop in bedroom.winter_view():
-        scene.place(prop, 0, 0, 5, anchor="origin")
+    scene.place(P.night_view(), anchor="origin")
+    scene.place(P.living_window(), anchor="origin")
     scene.place(P.blinds(78, 46), 1, 2, 1, south)
     scene.place(P.header(79), 1, 48, 0, south)
     beams = Prop("beam", label="Ceiling Beam")
@@ -186,6 +187,7 @@ def build():
     bedroom.place(scene)
     poses(scene)
     scene.light(64, 20, 36, 12)  # TV glow over the rug
+    scene.light(18, 20, 42, 9)  # bounced light along the cabinet fronts
     cameras(scene)
     scene.commands["build"].append("function kwt:pose/sit3")
     return scene
