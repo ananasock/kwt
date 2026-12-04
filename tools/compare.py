@@ -10,7 +10,7 @@ import argparse
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = Path(__file__).resolve().parent.parent
 REFS = {"frame1": "frame1_bedroom_back.png", "frame2": "frame2_tv_over_shoulder.png",
@@ -49,9 +49,31 @@ def sheet(name, shots, gamma, render_gamma, mode):
     return out
 
 
+def checkpoint(shots, path):
+    rows = []
+    for name, filename in REFS.items():
+        with Image.open(ROOT / "reference" / filename) as ref, Image.open(Path(shots) / f"{name}.png") as game:
+            if game.size != ref.size:
+                raise ValueError(f"{name}: expected {ref.size}, got {game.size}")
+            size = (544, round(544 * ref.height / ref.width))
+            row = Image.new("RGB", (2 * size[0], 24 + size[1]), "#191c20")
+            for i, (im, label) in enumerate(((ref, "Reference"), (game, "Minecraft"))):
+                x = i * size[0]
+                ImageDraw.Draw(row).text((x + 6, 5), f"{name}  |  {label}", fill="white")
+                row.paste(im.convert("RGB").resize(size, Image.Resampling.LANCZOS), (x, 24))
+            rows.append(row)
+    out = Image.new("RGB", (rows[0].width, sum(row.height for row in rows)))
+    y = 0
+    for row in rows:
+        out.paste(row, (0, y))
+        y += row.height
+    out.save(path, quality=91)
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("names", nargs="+")
+    ap.add_argument("names", nargs="*")
+    ap.add_argument("--checkpoint", type=Path, help="write a labelled, original-exposure sheet of all four shots")
     ap.add_argument("--shots", default=str(ROOT / "work/shots"))
     ap.add_argument("--out", default=str(ROOT / "work/cmp"))
     ap.add_argument("--gamma", type=float, default=2.2, help="brightening applied to the reference")
@@ -59,6 +81,12 @@ def main():
     ap.add_argument("--mode", default="all", choices=["all", "pair", "over", "render"])
     ap.add_argument("--scale", type=float, default=1.0)
     args = ap.parse_args()
+    if args.checkpoint:
+        checkpoint(args.shots, args.checkpoint)
+    if not args.names:
+        if not args.checkpoint:
+            ap.error("specify shots or --checkpoint FILE")
+        return
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     sheets = []

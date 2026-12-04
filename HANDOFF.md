@@ -32,19 +32,18 @@ and the headless render of that preset is compared against the frame.
 | frame3 close-up on the sofa | The stepped glasses, cuffs, upturned hand and folded chips have been refitted. Contact shadows from the bucket onto the wrists are still missing. |
 | frame4 through the doorway | The lowered head, shoulder and raised forearm follow the doorway profile. The kitchen floor still lacks the directional light in the reference. |
 
-The [comparison sheet](docs/reference-check.webp) shows the **checkpoint 4** client renders, before
-the latest figure pass. To compare the current models in-game: `tools/render.sh all`, then
-`python3 tools/compare.py frame1 frame2 frame3 frame4 --mode pair --gamma 1`.
+The [comparison sheet](docs/reference-check.webp) shows the references at original exposure
+beside the current Minecraft captures. Reproduce it with `tools/render.sh all`, then
+`python3 tools/compare.py --checkpoint docs/reference-check.webp`.
 
 ## Next steps, most valuable first
 
-1. Render checkpoint 5 at the original exposure before changing the cameras or poses again.
-2. Refine directional light and contact shadows: the chair cloth in frame 1, kitchen floor in
+1. Refine directional light and contact shadows: the chair cloth in frame 1, kitchen floor in
    frame 4, and face and bucket in frame 3 are useful comparison regions.
-3. Per-prop polish from zoomed crops (`tools/crop.py`): hood folds, fridge rack, counter clutter,
+2. Per-prop polish from zoomed crops (`tools/crop.py`): hood folds, fridge rack, counter clutter,
    blanket heaps and the hall rack.
-4. Optional: a post-processing grade (vignette, desaturation) switched on with the shots.
-5. Release packaging: built jar and a prebuilt world.
+3. Add shot-specific focus to match the soft foreground in frame 2.
+4. Release packaging: built jar and a prebuilt world.
 
 ## Checkpoint log
 
@@ -60,5 +59,5 @@ the latest figure pass. To compare the current models in-game: `tools/render.sh 
   and bucket; modeled the blind slats and outside view. All four presets now render in-game.
 - **5 — seated figure.** Refit the three seated poses against reference corners and sleeve seams;
   revised the glasses, skin, sweater and snack bucket. Built the jar and checked the posed models
-  with Minecraft's model baker. The latest silhouette checks are camera projections, not client
-  captures; the four-shot in-game comparison is still pending.
+  with Minecraft's model baker, then regenerated the resources and rendered all four presets
+  in the real client. The shoulder and hand shapes read better; directional light is still flat.
