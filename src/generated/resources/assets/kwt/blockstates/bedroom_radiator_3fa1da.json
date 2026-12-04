@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "kwt:block/bedroom_radiator_3fa1da"}, "facing=east": {"model": "kwt:block/bedroom_radiator_3fa1da", "y": 90}, "facing=south": {"model": "kwt:block/bedroom_radiator_3fa1da", "y": 180}, "facing=west": {"model": "kwt:block/bedroom_radiator_3fa1da", "y": 270}}}
