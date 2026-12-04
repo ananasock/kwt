@@ -478,15 +478,26 @@ def tv_stand():
     p.box(0, 0, 0, 1.9, 5.9, 6, body, up=top, north=front, south=front)
     p.box(36.1, 0, 0, 38, 5.9, 6, body, up=top, north=front, south=front)
     p.box(22.3, 8.15, 1, 24.2, 12.55, 5, body, up=top, north=front, south=front)  # the visible support
-    p.box(13.8, 8.15, 1, 15.7, 12.55, 5, body, up=top, north=front, south=front)
+    p.box(11.2, 8.15, 2.9, 12.3, 12.55, 5.5, body, up=top, north=front, south=front)
     p.box(10.5, 12.55, 0, 27.5, 13.8, 6, body, up=top, north=front, south=front)  # top shelf
     return p
 
 
 def console_glow():
     p = Prop("console_glow", hidden=True, collide=False, label="TV Reflection")
-    p.box(0, 0, 0, 17, 0.02, 6, up="#e0d2b7", shade=False)
-    p.box(0, -0.32, -0.02, 17, 0, 0, north="#c5bca4", shade=False)
+    upper = np.linspace((246, 231, 194), (255, 248, 225), 48).astype(np.uint8)[:, None, :]
+    p.box(0, 0, 0, 17, .02, 6, up=Img(Image.fromarray(upper)), shade=False)
+    p.box(0, -1.23, -.04, 17, 0, 0, north="#cabda4", shade=False)
+    return p
+
+
+def shelf_bounce():
+    p = Prop("lower_shelf_bounce", hidden=True, collide=False, label="Console Shelf Bounce")
+    z, x = np.mgrid[0:1:12j, 0:1:76j]
+    shade = .75 + .19*np.exp(-((x-.71)/.32)**2) + .06*(1-z)
+    top = Img(Image.fromarray(np.uint8(shade[:, :, None] * (194, 188, 168))))
+    p.box(0, 0, 0, 19, .02, 6, up=top, shade=False)
+    p.box(0, -1.65, -.04, 19, 0, 0, north="#8c8479", shade=False)
     return p
 
 
@@ -496,13 +507,6 @@ def tv_items():
     # soundbar, small black cube
     p.box(14, 13.8, 0.6, 21.8, 15.0, 2.0, M.BLACK)
     p.box(11, 13.8, 1, 12.2, 15.2, 2.2, M.BLACK)
-    # orange cube figurine
-    o, o2, pk = Solid("#eb9a1e"), Solid("#f4b232"), Solid("#e0705a")
-    p.box(22.8, 13.8, 1.2, 25.8, 14.8, 2.8, o)
-    p.box(23.3, 14.8, 1.4, 24.3, 15.8, 2.6, pk)
-    p.box(24.3, 14.8, 1.4, 25.3, 15.8, 2.6, o2)
-    p.box(23.8, 15.8, 1.5, 24.8, 16.8, 2.5, o)
-    p.box(24.0, 16.8, 1.6, 24.7, 17.5, 2.4, o2)
     # olive book lying flat, pages toward the viewer's right
     p.box(15.6, 8.15, 0.5, 22.3, 9.9, 4.5, Solid("#6f6d2c"))
     p.box(15.0, 8.35, 0.7, 15.6, 9.7, 4.3, Solid("#b9b39a"))
@@ -517,16 +521,27 @@ def tv_items():
     return p
 
 
+def orange_figure():
+    p = Prop("shelf_figurine", hidden=True, collide=False, label="Golden Figurine")
+    amber, gold, rose = "#eb9a1e", "#ffc458", "#df7770"
+    p.box(-1.32, 0, -.70, -.12, .85, .70, amber, up=gold)
+    p.box(0, 0, -.70, 1.30, .85, .70, gold)
+    p.box(-.56, .85, -.53, .49, 1.83, .50, amber)
+    p.box(-.45, 1.83, -.51, .46, 2.54, .50, rose)
+    p.box(-.47, 2.54, -.51, .47, 3.44, .50, gold)
+    return p
+
+
 def lava_lamp():
     p = Prop("lava_lamp", collide=False, sound="glass", label="Lava Lamp")
     base, base2 = Solid("#d6d4cc"), Solid("#c2c0b8")
     p.box(5.7, 0, 5.7, 10.3, 0.7, 10.3, base)
     p.box(6.1, 0.7, 6.1, 9.9, 1.4, 9.9, base2)
     body = Solid("#7a736d")
-    rows = ["ggg", "grg", "ggg", "ggr", "ggg", "rgg", "rgg", "ggg", "ggg", "grr", "ggg"]
-    art = pix(rows, {"g": "#7a736d", "r": "#b84a3c"})
-    p.box(6.5, 1.4, 6.5, 9.5, 12.4, 9.5, body, north=art, south=art, east=art, west=art)
-    p.box(6.8, 12.4, 6.8, 9.2, 13.0, 9.2, base2)
+    rows = ["mmms", "mrms", "rrms", "mmms", "mmsl", "mslm", "srrm", "slmm", "msmm", "mrrl", "mmms"]
+    art = pix(rows, {"m": "#827e74", "s": "#969387", "r": "#ad6555", "l": "#74776d"})
+    p.box(6.65, 1.4, 6.65, 9.35, 12.4, 9.35, body, north=art, south=art, east=art, west=art)
+    p.box(6.85, 12.4, 6.85, 9.15, 12.85, 9.15, base2)
     return p
 
 
@@ -534,8 +549,8 @@ def tv():
     """24 x 16.5 flat TV on a foot (the picture is a separate emissive prop). y=0 is the shelf."""
     p = Prop("tv", sound="glass", label="Television")
     frame = Solid("#1b1c1e")
-    p.box(0, 1.6, 2.5, 24, 18.1, 4, frame)
-    p.box(11, 0, 2.8, 13, 1.6, 3.8, frame)
+    p.box(0, 2.2, 2.5, 25.0, 17.72, 4, frame)
+    p.box(11.8, 0, 2.8, 13.8, 2.2, 3.8, frame)
     p.box(8, 0, 1.5, 16, 0.3, 5, frame)
     return p
 
@@ -544,11 +559,11 @@ def tv_picture():
     """Rectify only the film on the TV glass, not its bezel or anything in the room."""
     source = Path(__file__).resolve().parents[2] / "reference/frame2_tv_over_shoulder.png"
     with Image.open(source) as frame:
-        panel = frame.convert("RGB").transform((96, 64), Image.Transform.QUAD,
-                    (340, 148, 341, 432, 770, 430, 770, 169), resample=Image.Resampling.BICUBIC)
+        panel = frame.convert("RGB").transform((192, 128), Image.Transform.QUAD,
+                    (336, 146, 337, 433, 775, 430, 775, 169), resample=Image.Resampling.BICUBIC)
     art = panel.point(lambda v: min(255, round(1.65 * v)))
     p = Prop("tv_picture", collide=False, hidden=True, label="TV Picture")
-    p.box(0, 0, 0, 22.8, 15.3, 0.1, Solid("#1b1c1e"), north=Img(art))
+    p.box(0, 0, 0, 24.8, 14.8, 0.1, Solid("#1b1c1e"), north=Img(art))
     return p
 
 
@@ -565,20 +580,33 @@ def plant():
 
 
 def plant_leaves():
-    """Foliage as its own prop so the 2 px cubes can spill over neighbouring cells."""
+    """Open leaf clusters on branching stems, rather than a filled sphere."""
     p = Prop("plant_leaves", collide=False, label="Plant Leaves")
+    palette = ("#315740", "#345d4b", "#3f7555", "#477e54", "#294b3c", "#63843d")
     rng = np.random.default_rng(42)
-    greens = [Solid(c) for c in ("#3f6b56", "#33594b", "#4d7c60", "#2b4d42", "#5a8a66")]
-    lime = [Solid("#8c9a3e"), Solid("#a2ac4a")]
-    for gx in range(-4, 5):
-        for gy in range(0, 9):
-            for gz in range(-4, 5):
-                d = (gx / 4.2) ** 2 + ((gy - 4) / 4.6) ** 2 + (gz / 4.2) ** 2
-                if d > 1 or rng.random() > 0.42 + 0.3 * d:
-                    continue
-                col = lime[int(rng.integers(2))] if gy >= 7 and rng.random() < 0.6 else greens[int(rng.integers(5))]
-                x, y, z = 8 + gx * 2 - 1, gy * 2, 8 + gz * 2 - 1
-                p.box(x, y, z, x + 2, y + 2, z + 2, col)
+    for x, z, h in ((7.9, 8.1, 15), (5.7, 8.7, 10), (10.05, 7.3, 12), (7.0, 6.55, 11)):
+        p.box(x-.30, -.5, z-.28, x+.31, h, z+.26, "#575630")
+    for i in range(18):
+        angle = i*2.39996
+        y = 2.0 + i*.75
+        r = 2.8 + 4.6*np.sin(np.pi*i/22)
+        ux, uz = np.cos(angle), np.sin(angle)
+        for j in range(1, 6):
+            t = j/5
+            x, z = 8 + ux*r*t, 8 + uz*r*t
+            height = y + 1.85*np.sin(t*np.pi*.85)
+            p.box(x-.30, height-.6, z-.28, x+.34, height+.3, z+.28, "#495638")
+            if j < 2:
+                continue
+            side = (-1)**j
+            dx, dz = -uz*side, ux*side
+            x += .82*dx
+            z += .82*dz
+            w, d = .76 + .34*abs(dx), .75 + .39*abs(dz)
+            material = palette[5] if i>15 and j>3 else palette[int(rng.integers(5))]
+            p.box(x-w, height-.45, z-d, x+w, height+.55, z+d, material)
+            p.box(x-.37+dx*.9, height+.2, z-.37+dz*.9,
+                  x+.42+dx*.9, height+.96, z+.42+dz*.9, material)
     return p
 
 

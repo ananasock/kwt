@@ -1,5 +1,37 @@
-{"vertex":"kwt:scene_quad","fragment":"kwt:scene_lens",
-  "attributes":["Position"],
-  "samplers":[{"name":"SceneColour"},
-    {"name":"SceneDepth"}],
-  "uniforms":[{"name":"Lens","type":"float","count":4,"values":[0,0,0,0]}]}
+{
+  "vertex": "kwt:scene_quad",
+  "fragment": "kwt:scene_lens",
+  "attributes": [
+    "Position"
+  ],
+  "samplers": [
+    {
+      "name": "SceneColour"
+    },
+    {
+      "name": "SceneDepth"
+    }
+  ],
+  "uniforms": [
+    {
+      "name": "Lens",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "FieldGlow",
+      "type": "float",
+      "count": 2,
+      "values": [
+        0,
+        0
+      ]
+    }
+  ]
+}

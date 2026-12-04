@@ -80,6 +80,7 @@ final class SceneLook {
             lens.setSampler("SceneDepth", lit.getDepthTextureId());
             lens.safeGetUniform("Lens").set(look.focus, look.aperture, ctx.projectionMatrix().m22(),
                     ctx.projectionMatrix().m32());
+            lens.safeGetUniform("FieldGlow").set(18f, look.glow);
             draw(lens);
         } finally {
             main.bindWrite(true);

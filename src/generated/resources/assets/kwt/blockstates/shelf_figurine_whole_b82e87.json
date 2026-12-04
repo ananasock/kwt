@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "kwt:block/shelf_figurine_whole_b82e87"}, "facing=east": {"model": "kwt:block/shelf_figurine_whole_b82e87", "y": 90}, "facing=south": {"model": "kwt:block/shelf_figurine_whole_b82e87", "y": 180}, "facing=west": {"model": "kwt:block/shelf_figurine_whole_b82e87", "y": 270}}}

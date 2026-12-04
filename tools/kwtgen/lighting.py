@@ -75,6 +75,21 @@ def _props(volume, displays, offset, emissive=None):
                 _stamp(emissive, expanded, offset @ matrix)
 
 
+def _tv_spill(shape, lo, visibility):
+    # Upward/lateral bleed from the panel onto the plaster behind it, in model pixels.
+    ix, iy, iz = np.ogrid[tuple(slice(n) for n in shape)]
+    # The apartment is turned one quarter turn: world X is -scene Z and world Z is scene X.
+    x = iz + lo[2] + .5
+    y = iy + lo[1] + .5
+    z = -ix - lo[0] - .5
+    ey = np.maximum(np.maximum(16.4-y, y-31.3), 0)
+    ez = np.maximum(np.maximum(25.2-z, z-50.0), 0)
+    behind = np.exp(-((x-79.6)/3.0)**2)
+    fringe = np.exp(-(ey/6.1)**2 - (ez/4.6)**2)
+    # Both sides of the bezel receive the soft source; neighbouring surfaces still use visibility.
+    return np.maximum(visibility, behind * fringe * .88)
+
+
 def _visibility(occ, source):
     """Transmittance along rays to a point, sweeping from the light along the ray's major axis."""
     light = np.asarray(source) - .5
@@ -143,7 +158,10 @@ def bake(scene, assets):
             centre = scene.turn_point(lamp.pos) - lo
             u, v = (scene.turn_point(delta) for delta in lamp.span)
             vis = sum(_visibility(occ, centre + a*u + b*v) for a, b in ((-.7, -.7), (.7, -.7), (-.7, .7), (.7, .7)))
-            channels.append(vis / 4)
+            visibility = vis / 4
+            if lamp is TV:
+                visibility = _tv_spill(occ.shape, lo, visibility)
+            channels.append(visibility)
             sources.append([*scene.world(lamp.pos), lamp.reach / 16])
         channels.extend((_openness(occ), emissive))
         field = np.uint8(np.rint(255 * np.stack(channels, axis=-1)))
@@ -155,4 +173,5 @@ def bake(scene, assets):
         (folder / (shot["name"] + ".png.mcmeta")).write_text('{"texture":{"blur":true,"clamp":true}}\n')
         shot["look"] = dict(origin=(scene.origin + lo / 16).tolist(), size=list(occ.shape),
                             key=sources[0], fill=sources[1], keyColour=key.colour, fillColour=fill.colour,
-                            ambient=ambient, focus=focus / 16, aperture=aperture)
+                            ambient=ambient, focus=focus / 16, aperture=aperture,
+                            glow=.22 if shot["name"] == "frame2" else .035)

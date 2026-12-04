@@ -97,10 +97,13 @@ def living_room(scene):
     # --- TV wall, console facing west. Console-local x runs north from z=56.
     scene.place(P.tv_stand(), 74, 0, 56, west, anchor="origin")
     scene.display(P.console_glow(), mat_t(74, 13.81, 45.5) @ mat_r("y", 90), bright=True)
+    for at in (56, 37):
+        scene.display(P.shelf_bounce(), mat_t(74, 8.18, at) @ mat_r("y", 90), bright=(12, 3))
+    scene.display(P.orange_figure(), mat_t(76.05, 13.81, 31.43) @ mat_r("y", 90), bright=(14, 2))
     scene.place(P.tv_items(), 74, 0, 56, west, anchor="origin")
-    scene.place(P.lava_lamp(), 77 - 8, 8.15, 22.2 - 8, anchor="origin")
-    scene.place(P.tv(), 74, 13.8, 49, west, anchor="origin")
-    scene.display(P.tv_picture(), mat_t(76.4, 16.0, 48.4) @ mat_r("y", 90), bright=True)
+    scene.place(P.lava_lamp(), 77 - 8, 8.15, 22.6 - 8, anchor="origin")
+    scene.place(P.tv(), 74, 13.8, 49.5, west, anchor="origin")
+    scene.display(P.tv_picture(), mat_t(76.4, 16.44, 49.96) @ mat_r("y", 90), bright=True)
     scene.place(P.plant(), 71 - 8, 0, 10.8 - 8, anchor="origin")
     scene.place(P.plant_leaves(), 71 - 8, 7, 10.8 - 8, anchor="origin")
     scene.place(P.painting("painting_big", P.BIG_PAINTING, P.PAINT_PAL), 79.0, 29.4, 18.3, west, anchor="origin")
