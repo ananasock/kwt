@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "kwt:block/bedroom_white_terraced_heap_2bcf44"}, "facing=east": {"model": "kwt:block/bedroom_white_terraced_heap_2bcf44", "y": 90}, "facing=south": {"model": "kwt:block/bedroom_white_terraced_heap_2bcf44", "y": 180}, "facing=west": {"model": "kwt:block/bedroom_white_terraced_heap_2bcf44", "y": 270}}}

@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "kwt:block/winter_sky_dd2c2d"}, "facing=east": {"model": "kwt:block/winter_sky_dd2c2d", "y": 90}, "facing=south": {"model": "kwt:block/winter_sky_dd2c2d", "y": 180}, "facing=west": {"model": "kwt:block/winter_sky_dd2c2d", "y": 270}}}
