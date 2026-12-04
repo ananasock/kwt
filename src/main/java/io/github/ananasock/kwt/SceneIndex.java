@@ -31,6 +31,8 @@ public final class SceneIndex {
         public float pitch;
         /** Vertical field of view in degrees. */
         public double fov = 70;
+        /** Clockwise image-space roll in degrees. */
+        public double roll = 0;
         public double gamma = -1;
         public int[] size;
         /** Entity key and fill light directions (pointing at the light); length sets the strength. */
