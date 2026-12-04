@@ -16,7 +16,8 @@ dimensions and cameras were derived is in [`docs/SCENE.md`](docs/SCENE.md).
 1. Install Fabric Loader for Minecraft 1.20.1 and Fabric API.
 2. Build the mod with `./gradlew build` (Java 17) and copy `build/libs/kwt-scene-*.jar` into `mods/`.
 3. Create a Creative world with cheats (a superflat or void world is best: the scene is built in
-   the air around `0 100 0` and the build command clears that volume first).
+   the air around `0 100 0`). If replacing an earlier build, run `/kwt clear` first; it erases
+   the scene's bounding box, so use a spare world or an empty area.
 4. Run `/kwt build`, then one of:
    - `/kwt shot frame1` … `/kwt shot frame4` — puts you in spectator mode at that frame's camera,
      switches the character to the frame's pose and applies the frame's field of view, brightness
@@ -36,6 +37,8 @@ tools/kwtgen/core.py       scene compiler: boxes -> block models, prop blocks, d
 tools/kwtgen/props.py      prop library (furniture, clutter), authored in model pixels
 tools/kwtgen/actor.py      the character: skin painting, limb props, poses
 tools/kwtgen/layout.py     rooms, placement, poses, lights, camera shots
+tools/kwtgen/bedroom*.py   frame 1 room, window, standing figure and foreground
+tools/kwtgen/workstation.py  bedroom desk, screens and chair
 tools/build_scene.py       regenerate src/generated/resources from the above
 tools/render.sh            regenerate, launch the real client headless, build the scene, shoot, quit
 tools/compare.py           reference | render comparison sheets
@@ -49,6 +52,9 @@ Typical loop (about 40 seconds per render on two cores, no GPU needed):
 tools/render.sh frame3 frame4                 # writes work/shots/*.png
 python3 tools/compare.py frame3 --mode pair   # writes work/cmp/frame3.png
 ```
+
+Use `tools/render.sh all` for all four presets. For a like-for-like comparison with the dark
+reference, pass `--gamma 1` to `tools/compare.py`; its default brightens the reference for study.
 
 `tools/render.sh` needs `xvfb`, Mesa's software GL (`libgl1-mesa-dri`), `python3-pil`,
 `python3-numpy` and for the fitting tools `python3-scipy` and `python3-opencv`.
