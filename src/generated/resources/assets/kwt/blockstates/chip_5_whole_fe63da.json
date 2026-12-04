@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "kwt:block/chip_5_whole_fe63da"}, "facing=east": {"model": "kwt:block/chip_5_whole_fe63da", "y": 90}, "facing=south": {"model": "kwt:block/chip_5_whole_fe63da", "y": 180}, "facing=west": {"model": "kwt:block/chip_5_whole_fe63da", "y": 270}}}

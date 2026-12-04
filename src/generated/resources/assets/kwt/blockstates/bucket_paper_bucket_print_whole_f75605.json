@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "kwt:block/bucket_paper_bucket_print_whole_f75605"}, "facing=east": {"model": "kwt:block/bucket_paper_bucket_print_whole_f75605", "y": 90}, "facing=south": {"model": "kwt:block/bucket_paper_bucket_print_whole_f75605", "y": 180}, "facing=west": {"model": "kwt:block/bucket_paper_bucket_print_whole_f75605", "y": 270}}}

@@ -171,7 +171,8 @@ def bake(scene, assets):
             atlas.paste(Image.fromarray(field[:, y].transpose(1, 0, 2)), ((y % 8) * nx, (y // 8) * nz))
         atlas.save(folder / (shot["name"] + ".png"), optimize=True)
         (folder / (shot["name"] + ".png.mcmeta")).write_text('{"texture":{"blur":true,"clamp":true}}\n')
-        shot["look"] = dict(origin=(scene.origin + lo / 16).tolist(), size=list(occ.shape),
+        subject = [*scene.world((38, 17, 32)), 1.35] if group == "sit3" else [0, 0, 0, 0]
+        shot["look"] = dict(origin=(scene.origin + lo / 16).tolist(), size=list(occ.shape), subject=subject,
                             key=sources[0], fill=sources[1], keyColour=key.colour, fillColour=fill.colour,
                             ambient=ambient, focus=focus / 16, aperture=aperture,
                             glow=.22 if shot["name"] == "frame2" else .035)

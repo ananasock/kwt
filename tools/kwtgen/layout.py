@@ -112,12 +112,12 @@ def living_room(scene):
     scene.place(P.wall_mask(), 79.0, 36.5, 75, west, anchor="origin")
 
     # --- floor clutter seen from the doorway
-    cup = P.bucket("cup_empty", chips=False)
-    spill = mat_r("y", 101) @ mat_r("x", 90)
-    scene.display(cup, mat_t(15.30, 3.15, 60.9) @ spill @ mat_s(1.05) @ mat_t(-8, -7.85, -8))
-    carton = P.bucket("bucket_striped", chips=False, striped=True)
-    scene.display(carton, mat_t(15.45, .04, 39.26) @ mat_r("y", 4) @ mat_s(1.23, .93, 1.20)
-                  @ mat_t(-8, -2, -8))
+    spill = mat_t(15.30, 3.15, 60.9) @ mat_r("y", 101) @ mat_r("x", 90) @ mat_s(1.05) @ mat_t(-8, -7.85, -8)
+    for part, local in P.bucket("cup_empty"):
+        scene.display(part, spill @ local)
+    upright = mat_t(15.45, .04, 39.26) @ mat_r("y", 4) @ mat_s(1.23, .93, 1.20) @ mat_t(-8, -2, -8)
+    for part, local in P.bucket("bucket_striped", striped=True):
+        scene.display(part, upright @ local)
     mug = P.color_mug("color_mug_floor", art_side="west")
     scene.display(mug, mat_t(27.25, .03, 60.55) @ mat_r("y", 180) @ mat_s(.91, .88, .94)
                   @ mat_t(-8.25, 0, -8.25))
@@ -138,8 +138,7 @@ def living_room(scene):
 
 def poses(scene):
     actor = Actor(seated=True)
-    bucket = P.bucket()
-    flakes = P.bucket_filling(bucket)
+    bucket = P.bucket(filled=True)
     lap = mat_t(-0.66, 9.86, -1.94) @ mat_s(1.11, 0.84, 1.11) @ mat_t(-8, 0, -8)
     # Frame 3: the wrist and rim outlines constrain the arms independently of the head.
     actor.pose(scene, "sit3", (38.02, 0, 32.40), yaw=-92.15, hip=9.58, arm_scale=(.826, .852, .67),
@@ -150,7 +149,7 @@ def poses(scene):
                bright=(15, 0))
     # The bucket stays between the thighs while the hands move above the cushion.
     close = mat_t(36.06, 0, 32.36) @ mat_r("y", -90) @ lap
-    for prop, local in [(bucket, mat_s(1)), *flakes]:
+    for prop, local in bucket:
         scene.display(prop, close @ local, group="sit3", bright=(15, 0))
     # In the doorway profile the near forearm is up and the bucket tips out past the elbow.
     actor.pose(scene, "sit4", (38.81, 0, 29.19), yaw=-83.2, hip=7.51,
@@ -160,7 +159,7 @@ def poses(scene):
                bright=(14, 2))
     carried = (mat_t(45.74, 9, 36.07) @ mat_r("y", -60.4) @ mat_r("x", -12.9)
                @ mat_s(1.07, 0.9, 1.07) @ mat_t(-8, 0, -8))
-    for prop, local in [(bucket, mat_s(1)), *flakes]:
+    for prop, local in bucket:
         scene.display(prop, carried @ local, group="sit4", bright=(15, 2))
     # Frame 2: the rear of the head fills the right third, with one glasses temple in profile.
     actor.pose(scene, "sit2", (38.5, 0, 37.45), yaw=-116.1, hip=8.42,

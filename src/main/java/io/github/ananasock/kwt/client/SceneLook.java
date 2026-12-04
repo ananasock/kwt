@@ -73,6 +73,7 @@ final class SceneLook {
             vector(lighting, "KeyColour", look.keyColour);
             vector(lighting, "FillColour", look.fillColour);
             vector(lighting, "Ambient", look.ambient);
+            vector(lighting, "Subject", look.subject);
             draw(lighting);
 
             main.bindWrite(true);

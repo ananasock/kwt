@@ -79,3 +79,7 @@ beside the current Minecraft captures. Reproduce it with `tools/render.sh all`, 
 - **11 — contact and doorway detail.** The close-up arm fit now includes clearance above the
   cushion. Reoriented the fallen cup and mug using the floor plane, and added the yellow hall
   textile and its banded frame. Checked both affected shots in Minecraft.
+- **12 — folded paper and camera verification.** Replaced stacked paper rings with eight inclined
+  tapered panels per cup; folded and clipped the chips and shaded the seated waistband. Ordinary
+  headless captures now run the player-facing `/kwt shot` command. All four presets reached their
+  recorded eye, FOV and native size; an explicit override pass and `/kwt free` also succeeded.

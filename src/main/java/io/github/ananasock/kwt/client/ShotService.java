@@ -171,11 +171,16 @@ public final class ShotService {
         if (job.has("commands")) {
             List<String> commands = new ArrayList<>();
             for (JsonElement e : job.getAsJsonArray("commands")) commands.add(e.getAsString());
-            QUEUE.add(serverCommands(commands));
+            QUEUE.add(serverCommands(commands, false));
         }
         if (job.has("shots")) {
             Path out = Path.of(job.has("out") ? job.get("out").getAsString() : "shots");
-            for (JsonElement e : job.getAsJsonArray("shots")) addShot(GSON.fromJson(e, SceneIndex.Shot.class), out);
+            for (JsonElement e : job.getAsJsonArray("shots")) {
+                boolean preset = e.isJsonPrimitive();
+                SceneIndex.Shot shot = preset ? KwtMod.INDEX.shot(e.getAsString()) : GSON.fromJson(e, SceneIndex.Shot.class);
+                if (shot == null) throw new IllegalArgumentException("Unknown camera preset: " + e);
+                addShot(shot, out, preset);
+            }
         }
         boolean quit = flag(job, "quit");
         QUEUE.add(mc -> {
@@ -185,7 +190,7 @@ public final class ShotService {
         });
     }
 
-    private static Step serverCommands(List<String> commands) {
+    private static Step serverCommands(List<String> commands, boolean requireSuccess) {
         CompletableFuture<?>[] future = new CompletableFuture<?>[1];
         return mc -> {
             if (future[0] == null) {
@@ -195,27 +200,34 @@ public final class ShotService {
                     for (String command : commands) {
                         int result = server.getCommands().performPrefixedCommand(source, command);
                         KwtMod.LOGGER.info("[kwt] /{} -> {}", command, result);
+                        if (requireSuccess && result == 0) throw new IllegalStateException("Command failed: " + command);
                     }
                 });
                 return false;
             }
-            return future[0].isDone();
+            if (!future[0].isDone()) return false;
+            future[0].join();
+            return true;
         };
     }
 
-    private static void addShot(SceneIndex.Shot shot, Path out) {
-        List<String> commands = new ArrayList<>(List.of(shot.pre));
-        commands.add("gamemode spectator @p");
-        commands.add(String.format(Locale.ROOT, "tp @p %.4f %.4f %.4f %.3f %.3f",
-                shot.pos[0], shot.pos[1] - 1.62, shot.pos[2], shot.yaw, shot.pitch));
-        QUEUE.add(serverCommands(commands));
+    private static void addShot(SceneIndex.Shot shot, Path out, boolean preset) {
+        if (preset) {
+            QUEUE.add(serverCommands(List.of("execute as @p at @s run kwt shot " + shot.name), true));
+        } else {
+            List<String> commands = new ArrayList<>(List.of(shot.pre));
+            commands.add("gamemode spectator @p");
+            commands.add(String.format(Locale.ROOT, "tp @p %.4f %.4f %.4f %.3f %.3f",
+                    shot.pos[0], shot.pos[1] - 1.62, shot.pos[2], shot.yaw, shot.pitch));
+            QUEUE.add(serverCommands(commands, false));
+        }
 
         long[] startFrame = new long[1];
         long[] readyFrame = {-1};
         int[] waited = new int[1];
         QUEUE.add(mc -> {
             if (shot.size != null) GLFW.glfwSetWindowSize(mc.getWindow().getWindow(), shot.size[0], shot.size[1]);
-            KwtClient.applyCamera(mc, shot.fov, shot.gamma, shot.roll, shot.key, shot.fill, shot);
+            if (!preset) KwtClient.applyCamera(mc, shot.fov, shot.gamma, shot.roll, shot.key, shot.fill, shot);
             mc.options.hideGui = true;
             startFrame[0] = frames;
             return true;
@@ -225,11 +237,23 @@ public final class ShotService {
             boolean settled = waited[0] > 40 && frames - startFrame[0] > 6 && mc.levelRenderer.hasRenderedAllChunks();
             if (!settled) readyFrame[0] = -1;
             else if (readyFrame[0] < 0) readyFrame[0] = frames;
-            // Three more frames after the last chunk rebuild, or give up waiting after a minute.
-            if (!(settled && frames - readyFrame[0] >= 3) && waited[0] < 1200) return false;
+            if (!(settled && frames - readyFrame[0] >= 3)) {
+                if (waited[0] >= 1200) throw new IllegalStateException("World did not settle for " + shot.name);
+                return false;
+            }
+            if (preset) {
+                var eye = mc.gameRenderer.getMainCamera().getPosition();
+                if (!mc.player.isSpectator() || Math.abs(KwtClient.fovOverride - shot.fov) > .001
+                        || eye.distanceToSqr(shot.pos[0], shot.pos[1], shot.pos[2]) > .0004) {
+                    throw new IllegalStateException("Camera command did not reach " + shot.name + " (eye " + eye + ")");
+                }
+            }
             Files.createDirectories(out);
             Path file = out.resolve(shot.name + ".png");
             try (NativeImage image = Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
+                if (shot.size != null && (image.getWidth() != shot.size[0] || image.getHeight() != shot.size[1])) {
+                    throw new IllegalStateException("Unexpected framebuffer size for " + shot.name);
+                }
                 image.writeToFile(file);
             }
             KwtMod.LOGGER.info("[kwt] shot {} -> {} ({} ticks, {} frames)", shot.name, file, waited[0],

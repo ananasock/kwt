@@ -55,7 +55,8 @@ def main():
         shot = dict(shot)
         if args.gamma is not None:
             shot["gamma"] = args.gamma
-        shots.append(shot)
+        # Ordinary captures exercise the player-facing command and its camera packet.
+        shots.append(shot if args.gamma is not None or args.reload else name)
     if shots:
         job["shots"] = shots
     if args.quit:

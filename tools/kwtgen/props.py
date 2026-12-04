@@ -8,7 +8,7 @@ import numpy as np
 from PIL import Image
 
 from . import mats as M
-from .core import Img, Prop, Solid, Tile, mat_r, mat_t
+from .core import Img, Prop, Solid, Tile, mat_r, mat_s, mat_t
 
 BUCKET_WHITE = Solid("#cfc6ae")
 CHIP = [Solid("#e48412"), Solid("#f0a028"), Solid("#cd690a"), Solid("#fabe46")]
@@ -46,6 +46,7 @@ def mound(p, x0, y0, z0, top, mat, support=None):
 
 def bucket_filling(p, rim=7.85):
     # The crumb bed follows the inside of the octagon, so it can't poke through the lip.
+    p.box(6.6, 2.18, 6.6, 9.4, rim-.5, 9.4, "#a14d0a")
     spans = (1.14, 1.68, 2.18, 2.56, 2.56, 2.56, 2.56, 2.18, 1.68, 1.14)
     for j, span in enumerate(spans):
         z = 8 + (j - 5) * 0.51
@@ -66,57 +67,75 @@ def bucket_filling(p, rim=7.85):
     for i, (x, z, rise, w, d, turn, slope, colour) in enumerate(chips):
         light, amber, crust = colours[colour]
         chip = Prop(f"chip_{i}", collide=False, hidden=True, label="Folded Chip")
-        chip.box(-w/2, -.20, -d*.48, w*.43, 0, 0, crust, up=light)
-        chip.box(-w*.38, -.20, 0, w/2, 0, d*.52, crust, up=amber, rot=("x", 22.5, (0, 0, 0)))
+        # The clipped corners belong to the 3D flake, not a picture facing the camera.
+        for z0, z1, left, right in ((-.48, -.33, -.24, .20), (-.33, -.15, -.38, .36),
+                                                   (-.15, 0, -.50, .43), (0, .18, -.44, .50),
+                                                   (.18, .35, -.31, .41), (.35, .52, -.12, .22)):
+            top = light if z0 < 0 else amber
+            rot = None if z0 < 0 else ("x", 22.5, (0, 0, 0))
+            chip.box(left*w, -.115, z0*d, right*w, 0, z1*d, crust, up=top, rot=rot)
         m = mat_t(8 + x, rim + rise, 8 + z) @ mat_r("y", turn) @ mat_r("x", -slope)
         facets.append((chip, m))
     return facets
 
 
-def bucket(name="bucket", chips=True, striped=False):
-    """Small tapered paper bucket, octagonal: white axis faces, red diagonal faces.
-    Stands on y=2 with its axis at x=z=8 (centre of a cell). ~6 px tall, 4 px base, 5.6 px top."""
-    p = Prop(name, collide=False, sound="wool", label="Snack Bucket")
-    n = 8 if chips else 12
-    y0, h = 2.0, 5.6
-
-    def ring(a, ya, yb, thickness, straight, diagonal, lip=None, front=None):
-        # Four cardinal walls plus their 45-degree copies form a hollow octagon.
-        b = a * (math.sqrt(2) - 1) + 0.02
-        for angle, material in ((0, straight), (45, diagonal)):
-            rot = ("y", angle, (8, ya, 8)) if angle else None
-            for x1, z1, x2, z2 in ((-b, -a, b, -a + thickness), (-b, a - thickness, b, a),
-                                    (-a, -b, -a + thickness, b), (a - thickness, -b, a, b)):
-                north = front if front is not None and angle == 0 and z1 == -a else material
-                p.box(8 + x1, ya, 8 + z1, 8 + x2, yb, 8 + z2, material, north=north,
-                      up=lip or material, rot=rot, shade=False)
-
-    paper = ("ammmaa", "aammmm", "aammmm", "aammmm", "aabmmm", "aabbbm",
-             "aabbbm", "aabbbb", "abbbbb", "abbbbb", "abbbbb", "aaaaaa")
-    for i in range(n):
-        ya, yb = y0 + h * i / n, y0 + h * (i + 1) / n
-        a = (2.0 if chips else 2.30) + (0.8 if chips else .50) * (i + 0.5) / n
-        side = Solid(tuple(v + i for v in (138, 128, 106)))
-        red = Solid(tuple(v + i for v in (143, 31, 20)))
-        front = None
-        if chips and not striped:
-            front = pix([paper[round(i*(len(paper)-1)/(n-1))]], {"a": "#ad9c80", "m": "#998a70", "b": "#8c7f67"})
-        if i == 0 or (chips and i == 1):
-            red = side
-        if striped:
-            # Floor bucket has broad red panels and a cream rim folded down in narrow tabs.
-            shell = pix(["wrw" if i > 8 else "rrr"], {"w": "#d5c8aa", "r": "#a52b1d"})
-            ring(a, ya, yb, .20, shell, red if i < 7 else side, lip=side)
-            continue
-        ring(a, ya, yb, 0.19, red if striped else side, side if striped else red,
-             lip=side if not striped and i < (2 if chips else 1) else None, front=front)
-    p.box(6.4, y0, 6.4, 9.6, y0 + 0.25, 9.6, BUCKET_WHITE)
-    yr = y0 + h - 0.35
-    ring(3.05, yr, yr + 0.6, 0.41, BUCKET_WHITE, BUCKET_WHITE, lip=Solid("#e3d6bd"))
-    if not striped:
-        p.box(7.03, y0 + 0.4, 5.80, 8.97, y0 + 0.91, 5.90, "#191a16")
+def _paper_panel(kind, base, radius, height, stripe):
+    """One inclined face. Its cutout tapers the face sideways; the transform supplies the slope."""
+    p = Prop("bucket_paper_" + kind, collide=False, hidden=True, label="Paper Panel")
+    size = 128
+    y, x = np.mgrid[:size, :size]
+    u, v = (x + .5) / size, (y + .5) / size
+    half = (1-v) + v*base/radius
+    alpha = np.where(abs(2*u-1) <= half + .016, 255, 0).astype(np.uint8)
+    white, red = np.array([159, 145, 125]), np.array([171, 42, 27])
+    paper = np.broadcast_to(white, (size, size, 3)).copy()
+    if stripe == "red":
+        paper[v < .83] = red
+    elif stripe == "tab":
+        paper[:] = red
+        paper[(v < .30) & (abs(u-.5) < .23)] = (213, 196, 166)
+    elif stripe == "print":
+        paper[(v > .82) & (v < .94) & (abs(u-.5) < .43)] = (32, 31, 24)
+    # A light step beneath the lip and compression creases low on the stiff paper.
+    tone = .87 + .14*(1-v) + .055*np.cos(np.pi*u)
+    tone += .13 * ((v < .13) & (u > .14))
+    tone -= .07 * ((u > .63-.19*v) & (v > .27))
+    rgb = np.uint8(np.clip(paper*tone[:, :, None], 0, 255))
+    outer = Img(Image.fromarray(np.dstack((rgb, alpha))))
+    inner = Img(Image.fromarray(np.dstack((np.uint8(np.clip(paper*.67, 0, 255)), alpha))))
+    w = radius*math.tan(math.pi/8) + .014
+    p.box(-w, 0, -.008, w, math.hypot(height, radius-base), .008, north=outer, south=inner)
     return p
 
+
+def bucket(name="bucket", *, filled=False, striped=False):
+    """Hollow octagon assembled as sloping panels, a folded rim, a bottom and optional contents."""
+    p = Prop(name, collide=False, sound="wool", label="Snack Bucket")
+    base, radius, height = (2.0 if filled else 2.30), 2.81, 5.52
+    rim, half = 3.04, 3.04*math.tan(math.pi/8) + .018
+    for angle in (0, 45):
+        rot = ("y", angle, (8, 7.24, 8)) if angle else None
+        for x1, z1, x2, z2 in ((-half, -rim, half, -rim+.36), (-half, rim-.36, half, rim),
+                                (-rim, -half, -rim+.36, half), (rim-.36, -half, rim, half)):
+            p.box(8+x1, 7.24, 8+z1, 8+x2, 7.85, 8+z2, BUCKET_WHITE,
+                  up="#eee0c4", down="#ad9e83", rot=rot, shade=False)
+    for z, span in ((-1.85, 1.05), (-1.35, 1.50), (-.80, 1.89), (-.25, 1.94),
+                    (.30, 1.89), (.85, 1.55), (1.40, 1.00)):
+        p.box(8-span, 2.0, 8+z, 8+span, 2.18, 8+z+.55, "#b6aa8f", up="#8d806e")
+    parts = [(p, mat_s(1))]
+    slope = -math.degrees(math.atan2(radius-base, height))
+    panels = {}
+    for i in range(8):
+        pattern = ("tab" if i % 2 else "red") if striped else ("red" if i % 2 else "white")
+        if filled and i == 0:
+            pattern = "print"
+        if pattern not in panels:
+            panels[pattern] = _paper_panel(name + "_" + pattern, base, radius, height, pattern)
+        m = mat_t(8, 2, 8) @ mat_r("y", i*45) @ mat_t(0, 0, -base) @ mat_r("x", slope)
+        parts.append((panels[pattern], m))
+    if filled:
+        parts.extend(bucket_filling(p))
+    return parts
 
 MUG_PAL = {"w": "#e6e6e2", "r": "#d8504a", "y": "#e8c83c", "g": "#58b060", "b": "#4c8ad0", "p": "#a060c0",
            "o": "#e88a30", "k": "#3a3026", "c": "#58c0c8"}
@@ -357,7 +376,7 @@ def arm_throw():
     # Each tuple is an exposed tread and the free edge hanging below it.
     folds = ((37.2, 55.6, 44.0, 58.0, 3.7), (35.0, 54.7, 45.1, 57.2, 8.4),
              (33.0, 52.7, 46.0, 56.2, 11.1), (32.1, 50.4, 46.5, 54.0, 12.1),
-             (32.7, 47.8, 46.3, 51.8, 12.9), (33.3, 39.3, 45.6, 49.3, 13.8))
+             (32.7, 47.8, 46.3, 51.8, 12.9), (33.3, 45.1, 45.6, 49.3, 13.8))
     for x1, z1, x2, z2, top in folds:
         p.box(x1, .8, z1, x2, top, z2, cloth, up=light, east=edge)
         p.box(x1, top-.22, z2, x2, top, z2+.09, edge, south=light, up=light)
@@ -365,9 +384,13 @@ def arm_throw():
                           (48.95, 46.4, .65, 8.2), (45.4, 52.8, .9, 9.6)):
         p.box(x, 1.8, z, x+w, top, z+7, edge, east=shade, up=light)
     # On the cushion the same fabric bunches toward the near wrist.
-    for x1, y, z1, x2, z2 in ((32.2, 11.2, 40.6, 44.9, 47.1), (33.1, 12.0, 42.0, 44.2, 47.2),
-                             (34.2, 12.8, 43.0, 43.7, 47.4), (36.0, 13.5, 44.5, 42.9, 47.6)):
-        p.box(x1, 9.9, z1, x2, y, z2, cloth, up=light, north=edge)
+    for i, zshift in enumerate((1.35, .65, -.05, -.35, .4, 1.1, 1.75)):
+        x1 = 32.9 + 1.8*i
+        for z, y in ((37.95, 10.8), (39.0, 11.6), (40.1, 12.5), (41.1, 13.3), (42.2, 14.15), (43.35, 14.9)):
+            z1 = z + zshift
+            if z1 < 46.3:
+                p.box(x1, 9.94, z1, x1+1.8, y, 46.3, cloth, up=light, north=edge)
+    p.box(33.8, 13.7, 44.0, 42.65, 14.95, 45.45, cloth, up=light, north=edge)
     # Narrow overlaps break the long vertical front face without turning it into a staircase.
     for x, z, w, low, high in ((33.7, 56.2, 6.8, 3.1, 10.4), (36.0, 57.3, 4.7, 1.2, 8.0),
                               (38.1, 58.0, 4.4, .8, 4.4), (40.8, 57.3, 1.1, .9, 7.3)):

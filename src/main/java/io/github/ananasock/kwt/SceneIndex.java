@@ -25,6 +25,7 @@ public final class SceneIndex {
 
     public static final class Look {
         public float[] origin, size, key, fill, keyColour, fillColour, ambient;
+        public float[] subject = new float[4];
         public float focus, aperture, glow;
     }
 

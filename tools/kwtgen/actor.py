@@ -101,6 +101,9 @@ def body(seated=False):
         front[1] = front[0]
         front[2] = [CREAM_DK, CREAM, CREAM, CREAM, CREAM, CREAM, CREAM, CREAM_DK]
         front[3] = [RED, CREAM, RED, RED, CREAM, RED, RED, RED]
+        # The seated waistband turns under the sweater; the bottom front is in the lap shadow.
+        for row in range(8, 12):
+            front[row] = [PANTS_LT if (col+row) % 5 == 0 else PANTS for col in range(8)]
     back = sweater_rows(8, back_pat)
     back[2][4] = WHITE
     side = sweater_rows(4, {(1, 3), (3, 4), (0, 5), (2, 6)})
