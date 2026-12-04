@@ -6,6 +6,7 @@ the TV. The whole scene is turned when placed in the world (see SCENE_TURNS).
 """
 import numpy as np
 
+from . import bedroom
 from . import mats as M
 from . import props as P
 from .actor import Actor
@@ -50,7 +51,9 @@ def shell():
     wall.box(LW, 0, Z0, X1, H, LD + SOUTH_T, M.WALL)  # east
     wall.box(X0, 0, LD, HALL_W, H, Z1, M.WALL)  # hall west wall, ends at the living room
     wall.box(DOOR_E, 0, LD, LW, H, LD + SOUTH_T, M.WALL)  # east of the opening
-    wall.box(HALL_E, 0, LD + SOUTH_T, X1, H, Z1, M.WALL)  # hall east
+    door_n, door_s = bedroom.OZ + bedroom.DOOR_N, bedroom.OZ + bedroom.DOOR_S
+    for z1, y1, z2 in ((LD + SOUTH_T, 0, door_n), (door_n, bedroom.DOOR_H, door_s), (door_s, 0, Z1)):
+        wall.box(HALL_E, y1, z1, X1, H, z2, M.WALL)
     wall.box(HALL_W, 0, HALL_S, HALL_E, H, Z1, M.WALL)  # hall south
     return [wall, floor, kfloor, ceil]
 
@@ -164,6 +167,7 @@ def poses(scene):
 
 def cameras(scene):
     # Values come from tools/fitcam.py (landmarks) and tools/vp.py (vanishing points).
+    bedroom.camera(scene)
     scene.camera("frame4", (60.34, 20.05, 113.94), 162.32, 1.16, f=789, size=(1311, 732), gamma=0.0,
                  pre=["function kwt:pose/sit4"], **TV_KEY)
     scene.camera("frame3", (51.3, 19.6, 32.1), 89.55, 1.89, f=502.2, size=(1261, 711), gamma=0.0,
@@ -177,6 +181,7 @@ def build():
     for prop in shell():
         scene.place(prop, anchor="origin")
     living_room(scene)
+    bedroom.place(scene)
     poses(scene)
     scene.light(64, 20, 36, 12)  # TV glow over the rug
     cameras(scene)
