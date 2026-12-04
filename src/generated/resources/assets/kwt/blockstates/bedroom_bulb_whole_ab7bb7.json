@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "kwt:block/bedroom_bulb_whole_ab7bb7"}, "facing=east": {"model": "kwt:block/bedroom_bulb_whole_ab7bb7", "y": 90}, "facing=south": {"model": "kwt:block/bedroom_bulb_whole_ab7bb7", "y": 180}, "facing=west": {"model": "kwt:block/bedroom_bulb_whole_ab7bb7", "y": 270}}}
