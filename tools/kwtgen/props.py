@@ -11,6 +11,7 @@ from . import mats as M
 from .core import Img, Prop, Solid, Tile
 
 BUCKET_WHITE = Solid("#cfc6ae")
+CHIP = [Solid("#e48412"), Solid("#f0a028"), Solid("#cd690a"), Solid("#fabe46")]
 
 
 def pix(rows, palette):
