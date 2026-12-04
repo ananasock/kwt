@@ -35,7 +35,7 @@ def main():
     def cam(v):
         p = dict(start)
         p.update(dict(zip(free, v)))
-        return Camera((p["x"], p["y"], p["z"]), p["yaw"], p["pitch"], f=p["f"], size=size)
+        return Camera((p["x"], p["y"], p["z"]), p["yaw"], p["pitch"], f=p["f"], size=size, roll=spec.get("roll", 0))
 
     def resid(v):
         c = cam(v)
