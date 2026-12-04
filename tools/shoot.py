@@ -29,6 +29,7 @@ def main():
     ap.add_argument("--cmd", action="append", default=[], help="extra server command (repeatable)")
     ap.add_argument("--gamma", type=float, default=None)
     ap.add_argument("--quit", action="store_true")
+    ap.add_argument("--no-wait", action="store_true", help="only write the job file")
     ap.add_argument("--timeout", type=float, default=600)
     args = ap.parse_args()
 
@@ -68,6 +69,9 @@ def main():
     tmp = jobs / (name + ".tmp")
     tmp.write_text(json.dumps(job))
     tmp.rename(jobs / name)
+    if args.no_wait:
+        print(jobs / name)
+        return
     done = jobs / (name + ".done")
     deadline = time.time() + args.timeout
     while time.time() < deadline:

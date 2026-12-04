@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "kwt:block/actor_lower_arm_whole_b10791"}, "facing=east": {"model": "kwt:block/actor_lower_arm_whole_b10791", "y": 90}, "facing=south": {"model": "kwt:block/actor_lower_arm_whole_b10791", "y": 180}, "facing=west": {"model": "kwt:block/actor_lower_arm_whole_b10791", "y": 270}}}

@@ -1,8 +1,0 @@
-{
-  "variants": {
-    "facing=north": {"model": "kwt:block/test_prop"},
-    "facing=east": {"model": "kwt:block/test_prop", "y": 90},
-    "facing=south": {"model": "kwt:block/test_prop", "y": 180},
-    "facing=west": {"model": "kwt:block/test_prop", "y": 270}
-  }
-}
