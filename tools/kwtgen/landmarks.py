@@ -5,6 +5,20 @@ Each entry: (name, (x, y, z), (u, v)[, weight]); u or v may be None when only on
 """
 
 LANDMARKS = {
+    "frame1": {
+        "size": (1279, 725),
+        "start": (48, 22, 58, 182.34, -1.10, 650),
+        "roll": 0.8,
+        # Bedroom-local coordinates, before the offset shared by all its props.
+        "points": [
+            ("ceiling NW", (-14.5, 59.5, -16), (50, 27)),
+            ("ceiling NE", (93.6, 59.5, -16), (1006, 62)),
+            ("cornice top left", (1.3, 53.5, -12), (175, 70)),
+            ("cornice top right", (85.6, 53.5, -12), (956, 95)),
+            ("cornice lip left", (1.3, 51.75, -12), (175, 87)),
+            ("cornice lip right", (85.6, 51.75, -12), (956, 111)),
+        ],
+    },
     "frame3": {
         "size": (1261, 711),
         "start": (52.5, 19.2, 31.0, 92.0, 0.9, 529.0),
