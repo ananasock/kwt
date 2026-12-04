@@ -1,1 +1,0 @@
-{"variants": {"facing=north": {"model": "kwt:block/workstation_chair_whole_8c3969"}, "facing=east": {"model": "kwt:block/workstation_chair_whole_8c3969", "y": 90}, "facing=south": {"model": "kwt:block/workstation_chair_whole_8c3969", "y": 180}, "facing=west": {"model": "kwt:block/workstation_chair_whole_8c3969", "y": 270}}}

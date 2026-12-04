@@ -70,3 +70,6 @@ beside the current Minecraft captures. Reproduce it with `tools/render.sh all`, 
 - **8 — kitchen and blinds.** Fitted the oven, drawers and end rack to the doorway view; added
   glazed tile, mugs, pan, window sash, dusk courtyard and measured blind spacing. Rendered and
   compared all four shots, with no camera changes.
+- **9 — bedroom foreground.** Refit the standing arms, knit and head palette; draped a stepped
+  hood and trouser legs on the swivel chair; rebuilt the takeout cartons, snacks and controller
+  on the bed. Compared the bedroom with the unchanged camera in the actual client.

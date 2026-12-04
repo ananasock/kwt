@@ -5,7 +5,7 @@ import numpy as np
 from PIL import Image
 
 from . import mats as M, props as P
-from .core import Img, Prop, Scene, Solid
+from .core import Img, Prop, Scene, Solid, mat_r, mat_s, mat_t
 
 
 def _west_wall_shelves() -> Prop:
@@ -28,67 +28,60 @@ def _west_wall_shelves() -> Prop:
 
 def _white_terraced_heap() -> Prop:
     p = Prop("bedroom_white_terraced_heap", collide=True, sound="wool", label="White Bed Heap")
-    # Broad folds hang vertically down the exposed side; the top carries the plates.
-    warm = [Solid(c) for c in ("#838265", "#a5a07d", "#bbb591", "#b8ad86")]
-    rng = np.random.default_rng(214)
+    # The near end has broad horizontal folds, with flutes on the long exposed side.
+    warm = [Solid(c) for c in ("#908773", "#b3a78c", "#cac0a3", "#d2c5a5")]
     for j in range(28):
         z = 6 + j
-        fold = 1.0 * np.cos(j * 1.55) + 0.6 * np.cos(j * 0.91)
-        reach = 29.2 + 3.5 * np.exp(-((z-19)/9)**2) - 0.035 * max(0, z-22)**1.4
         for y in range(16):
-            end = reach + fold * (0.5 + 0.65 * (15-y)/15) - 0.30 * max(0, y-11)
-            mat = warm[int(np.clip(round(1.8 + fold * 0.72 + rng.uniform(-0.22,0.22)), 0, 3))]
-            p.box(-3, y, z, round(end*2)/2, y+1, z+1, mat)
-    p.box(-2, 16, 10, 17, 16.7, 22, warm[2])
-    p.box(0.5, 16.7, 11.5, 13.5, 17.4, 19.5, warm[3])
+            fold = .72*np.cos(j*.93 + y*.06) + .46*np.cos(j*.46-y*.07)
+            ridge = 1.05*np.cos(y*.96 + j*.13) * (j/28)**1.6
+            reach = 28.8 + 3.4*np.exp(-((z-19)/9)**2) - .039*max(0, z-22)**1.55
+            x2 = round(2*(reach + fold*(.45+.60*(15-y)/15) + ridge - .33*max(0, y-11))) / 2
+            material = warm[int(np.clip(round(1.85+.57*fold+.37*ridge), 0, 3))]
+            z2 = z+1 if j < 27 else z+1+.5*round(1.5*np.cos(y*.9)+.75*np.sin(y*.54))
+            p.box(-3, y, z, x2, y+1, z2, material)
+    p.box(-2, 16, 8, 15, 16.46, 17, warm[2])
+    p.box(1, 16.46, 9, 12.6, 17.05, 15.6, warm[3])
     return p
 
 
 def _takeout():
     p = Prop("bedroom_takeout", collide=False, label="Striped Takeout Carton")
-    cream, red = Solid("#c9bc91"), Solid("#b34d2a")
-    p.box(0, 0, 0, 5.9, 2.5, 4.8, cream, up="#a27945")
-    for x in (0.35, 2.55, 4.75):
-        p.box(x, 0.12, 4.78, x+0.72, 2.5, 4.85, red)
-        p.box(x, 0.12, -0.05, x+0.72, 2.5, 0.02, red)
-    for x in (-0.1, 5.7):
-        p.box(x, 2.45, -0.08, x+0.3, 2.85, 4.88, cream)
-    for z in (-0.08, 4.58):
-        p.box(0.2, 2.45, z, 5.7, 2.85, z+0.3, cream)
+    cream, red = Solid("#f5dfb5"), Solid("#de3b22")
+    print_art = P.pix(["wrwwrrwwrrww", "rrwkkwrrrwwr", "rrwkwkrrrwwr", "rrwwkkrrrwwr"],
+                      dict(w="#f2deb9", r="#dc3820", k="#302522"))
+    p.box(0, 0, 0, 5.9, 2.5, 4.8, cream, up="#eadbb8", south=print_art, east=print_art)
+    for z in (.36, 2.5):
+        p.box(5.9, .22, z, 5.95, 2.18, z+.64, red)
+    p.box(.08, 2.50, .03, 5.83, 2.66, 4.73, cream)
+    p.box(.28, 2.66, .20, 4.77, 2.77, 3.8, "#d9c5a1")
     return p
 
 
 def _black_snack_tray() -> Prop:
-    p = Prop("bedroom_black_snack_tray", collide=False, sound="stone", label="Black Snack Tray")
-    black = Solid("#17181b")
-    rim = Solid("#292a2d")
-    p.box(0, 0, 0, 10, 0.48, 5, black, up=Solid("#101114"))
-    p.box(0, 0.48, 0, 10, 0.8, 0.5, rim)
-    p.box(0, 0.48, 4.5, 10, 0.8, 5, rim)
-    p.box(0, 0.48, 0.5, 0.5, 0.8, 4.5, rim)
-    p.box(9.5, 0.48, 0.5, 10, 0.8, 4.5, rim)
-
-    p.box(1.3, 0.68, 1.1, 5.8, 1.12, 4.2, Solid("#272321"), up=Solid("#342d29"))
-    p.box(3.1, 1.12, 2.0, 6.5, 1.42, 4.0, Solid("#1e1b19"))
-    p.box(6.8, 0.48, 1.5, 9.4, 0.94, 4, Solid("#ded7c8"), up=Solid("#eee8da"))
-    p.box(7.3, 0.94, 2, 9, 1.2, 3.6, Solid("#b89247"))
+    p = Prop("bedroom_black_snack_tray", collide=False, label="Black Gamepad")
+    body, top, bezel = "#171c1c", "#252c29", "#35413b"
+    p.box(20.8, 16.12, 25.1, 28.4, 16.65, 27.65, body, up=top)
+    p.box(21.5, 16.64, 24.5, 27.6, 17.0, 26.25, top, up=bezel)
+    for x in (20.9, 26.7):
+        p.box(x, 16.12, 27.5, x+1.65, 16.75, 29.1, body, up=top)
+    for x, z in ((22.9, 25.6), (25.3, 26.5)):
+        p.box(x, 16.96, z, x+.95, 17.3, z+.95, bezel, up="#313a34")
+    for x,z in ((26.2,25.1),(26.7,25.55),(26.0,26.0)):
+        p.box(x, 16.97, z, x+.3, 17.14, z+.3, "#617164")
     return p
 
 
 def _bed_snacks() -> Prop:
     p = Prop("bedroom_bed_snacks", collide=False, label="Scattered Bed Snacks")
-    pieces = (
-        (16.0, 16.0, 18.5, 1.3, 0.45, 1.0, P.CHIP[0]),
-        (18.0, 16.0, 20.3, 1.1, 0.32, 1.3, P.CHIP[2]),
-        (26.5, 16.0, 19.0, 1.5, 0.48, 1.1, P.CHIP[1]),
-        (29.2, 16.0, 21.0, 1.1, 0.38, 1.4, Solid("#a64d36")),
-        (17.3, 16.0, 25.0, 1.5, 0.35, 0.9, Solid("#e2d6bc")),
-        (24.0, 16.0, 26.0, 1.0, 0.5, 1.2, P.CHIP[0]),
-        (30.5, 16.0, 26.0, 1.4, 0.32, 1.0, Solid("#72844c")),
-        (20.1, 16.0, 27.6, 0.9, 0.42, 1.0, Solid("#d29423")),
-    )
-    for x, y, z, w, h, d, mat in pieces:
-        p.box(x, y, z, x + w, y + h, z + d, mat)
+    for x, z, w, d, h, c in (
+        (20.9, 16.7, 1.6, 1.15, .87, "#e9bc36"), (22.1, 18.2, 1.7, 1.12, .94, "#c74e20"),
+        (23.7, 17.4, 1.5, .85, .72, "#ffd237"), (26.1, 19.1, 1.8, 1.25, .80, "#e6af24"),
+        (28.6, 18.45, 1.7, 1.12, .78, "#f7c737"), (27.4, 20.2, 1.35, 1.25, .86, "#b6b735"),
+        (29.9, 20.3, 1.4, 1.12, .79, "#e3bd65"), (25.8, 22.0, 1.6, 1.15, .86, "#ebdec3"),
+        (28.25, 22.9, 1.3, 1.18, .91, "#fbedd2"), (29.7, 23.7, 1.55, 1.2, .90, "#eee3c7"),
+        (26.35, 24.1, 1.3, .92, .57, "#e4cca9"), (30.1, 22.4, .91, .83, .67, "#e2b654")):
+        p.box(x, 16.01, z, x+w, 16.01+h, z+d, c)
     return p
 
 
@@ -169,9 +162,12 @@ def place(scene: Scene, ox: float, oz: float) -> None:
     scene.place(_white_terraced_heap(), ox, 0, oz, anchor="origin")
     scene.place(_west_wall_shelves(), ox - 14.25, 0, oz - 16, anchor="origin")
 
-    scene.place(_takeout(), ox + 15.4, 16, oz + 10.0, anchor="origin")
-    scene.place(_black_snack_tray(), ox + 20.4, 16, oz + 21.1, anchor="origin")
-    scene.place(_bed_snacks(), ox, 0, oz, anchor="origin")
+    carton = _takeout()
+    scene.display(carton, mat_t(ox+18.9, 16.05, oz+12.2) @ mat_r("y", -5) @ mat_s(.84, 1, .82), bright=(10, 8))
+    scene.display(carton, mat_t(ox+23.4, 16.05, oz+15.2) @ mat_r("y", 4) @ mat_s(.41, .65, .49),
+                  bright=(10, 8))
+    scene.display(_black_snack_tray(), mat_t(ox+4.1, 0, oz+1.5), bright=(9, 7))
+    scene.display(_bed_snacks(), mat_t(ox, 0, oz), bright=(11, 7))
 
     scene.place(
         P.crumbs(

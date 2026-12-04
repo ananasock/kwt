@@ -1,7 +1,7 @@
 """Frame 1 workstation props, authored in the bedroom's local scene axes."""
 from . import mats as M
 from . import props as P
-from .core import Prop, Solid, mat_r, mat_t
+from .core import Prop, Solid, mat_r, mat_s, mat_t
 
 
 WALL_X = 93.6
@@ -87,7 +87,7 @@ def desktop_items():
 
 def monitor(name, width, height):
     p = Prop(name, collide=False, sound="glass", label=name.replace("_", " ").title())
-    frame = Solid("#202326")
+    frame = Solid("#171f20")
     screen = Solid("#080b0d")
     p.box(-width * 0.17, 0, -1.6, width * 0.17, 0.6, 1.6, frame, up=M.DARK)
     p.box(-0.65, 0.4, 0.1, 0.65, 3.1, 1.4, frame)
@@ -100,14 +100,14 @@ def monitor(name, width, height):
 
 def chair():
     p = Prop("workstation_chair", collide=False, sound="metal", label="Swivel Chair with Hoodie")
-    frame = Solid("#202326")
+    frame = Solid("#171f20")
     wheel = Solid("#171a1d")
-    orange = Solid("#99502a")
-    orange_light = Solid("#b96732")
-    cushion = Solid("#243751")
-    cloth = Solid("#d2d4d1")
-    cloth_light = Solid("#e3e4e0")
-    cloth_shadow = Solid("#aeb2b2")
+    orange = Solid("#c56c39")
+    orange_light = Solid("#dd8243")
+    cushion = Solid("#26325a")
+    cloth = Solid("#c7d8db")
+    cloth_light = Solid("#f1f5f1")
+    cloth_shadow = Solid("#8f9d9e")
 
     p.box(-0.9, 2.0, -8.0, 0.9, 3.2, 8.0, frame)
     p.box(-8.0, 2.0, -0.9, 8.0, 3.2, 0.9, frame)
@@ -132,17 +132,24 @@ def chair():
         p.box(side*4.5-0.8, 26.3, 4.5, side*4.5+0.8, 27.7, 6.8, orange)
     p.box(-5.7, 14.0, 4.35, 5.7, 26.4, 7.2, frame,
           south=Solid("#171a1e"))
-    # The hood hangs down the front of the backrest, leaving an opening below the neck.
-    for hw, y1, y2 in ((2.5, 28.0, 29.0), (3.8, 26.6, 28.0), (4.7, 24.6, 26.6), (5.15, 21.6, 24.6)):
-        p.box(-hw, y1, 2.1, hw, y2, 6.5, cloth, up=cloth_light)
-    for sign in (-1, 1):
-        p.box(sign*3.3-1.35, 19.4, 1.7, sign*3.3+1.35, 23.7, 5.5, cloth)
-        p.box(sign*3.4-0.9, 18.2, 1.7, sign*3.4+0.9, 19.4, 4.3, cloth_shadow)
-    p.box(-2, 22.2, 1.8, 2, 25.5, 2.2, cloth_shadow)
-    for x, lift in ((-4.0, 0.3), (1.0, 0)):
-        p.box(x, 12.1, -6.3, x+3.8, 14.0+lift, 2.0, cushion, up="#263449")
-        p.box(x, 5.1+lift, -6.3, x+3.8, 12.1, -2.9, cushion, north="#293447")
-        p.box(x, 4.6+lift, -6.3, x+3.8, 5.25+lift, -2.9, "#151d29")
+    # The hood drapes diagonally over the top rail with a scooped neck and two loose ends.
+    crown = ((-6, -5, 20.8, 24.6, 2.95), (-5, -4, 19.25, 25.7, 2.45),
+             (-4, -3, 18.4, 26.65, 1.95), (-3, -2, 20.6, 27.45, 1.9),
+             (-2, -.75, 21.55, 28.1, 1.75), (-.75, 1.4, 21.9, 28.8, 1.7),
+             (1.4, 2.9, 21.4, 28.95, 1.8), (2.9, 4.0, 19.15, 28.7, 2.2),
+             (4, 4.95, 18.7, 27.25, 2.6), (4.95, 5.6, 20.45, 25.8, 3.05))
+    for i, (x1, x2, low, high, depth) in enumerate(crown):
+        face = P.pix(["ml", "ll", "lm", "mm", "ms", "ss", "ms", "ml"],
+                     dict(l="#e1e6e2", m="#c4d3d4", s="#9cabad")) if i < 4 else cloth
+        p.box(x1, low, depth, x2, high, 6.3, cloth, north=face, up=cloth_light, down=cloth_shadow)
+        if 1 < i < 8:
+            p.box(x1, high-.64, depth-.26, x2, high, depth+.03, cloth, north=cloth_light, up=cloth_light)
+    for x, lift, w in ((-5.1, .3, 4.25), (1.0, 0, 4.35)):
+        p.box(x, 12, -6.3, x+w, 14+lift, 2, cushion, up="#33436c")
+        p.box(x, 5.05+lift, -6.3, x+w, 12.1, -2.9, cushion, north="#334067")
+        p.box(x+.5, 5.15+lift, -6.58, x+w-.95, 10.9, -6.29, "#303e67", north="#394870")
+        p.box(x, 11.45, -6.65, x+w, 12.35, -6.25, "#243357", up="#455179")
+        p.box(x, 4.73+lift, -6.3, x+w, 5.36+lift, -2.9, "#151e34")
     return p
 
 
@@ -150,10 +157,11 @@ def place(scene, ox, oz):
     for prop in (desk(), wall_notes(), desktop_items()):
         scene.place(prop, ox, 0, oz, anchor="origin")
     scene.place(underdesk_storage(), ox + 6.5, 0, oz - 15.0, anchor="origin")
-    scene.place(P.color_mug("bedroom_mug", art_side="west"), ox + 83.0, TABLE_TOP, oz + 5.0)
+    mug = P.color_mug("bedroom_mug", art_side="south")
+    scene.display(mug, mat_t(ox + 85.15, TABLE_TOP, oz + 7.2) @ mat_s(1.1, .78, 1) @ mat_r("y", -20) @ mat_t(-8, 0, -8))
 
     for name, x, z, width, angle in (("a", 85.6, -3.1, 17.3, 130), ("b", 91.4, 11.0, 14.5, 97)):
         pos = (ox + x, TABLE_TOP, oz + z)
         scene.display(monitor("workstation_monitor_" + name, width, 10), mat_t(*pos) @ mat_r("y", angle))
-    pos = (ox + 69.3, 0, oz + 0.6)
-    scene.display(chair(), mat_t(*pos) @ mat_r("y", -167), bright=(7, 11))
+    pos = (ox + 70.1, 0, oz + 1.4)
+    scene.display(chair(), mat_t(*pos) @ mat_r("y", 176), bright=(8, 11))
