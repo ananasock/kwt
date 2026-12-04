@@ -163,7 +163,7 @@ class Actor:
 
     def pose(self, scene, group, pos, yaw=0, *, body=(0, 0, 0), head=(0, 0, 0), arm_r=(0, 0, 0), arm_l=(0, 0, 0),
              fore_r=(0, 0, 0), fore_l=(0, 0, 0), leg_r=(0, 0, 0), leg_l=(0, 0, 0), shin_r=(0, 0, 0),
-             shin_l=(0, 0, 0), hip=12.0, extras=(), bright=False):
+             shin_l=(0, 0, 0), hip=12.0, extras=(), bright=False, neck_offset=(0, 0, 0)):
         """Angles are (pitch, yaw, roll) in degrees; pitch > 0 swings a limb forward, roll > 0
         swings toward the figure's right. `hip` is the hip height above `pos`. `extras` are
         (prop, attach, matrix) with attach in {"root", "body", "hand_r", "hand_l"}."""
@@ -176,7 +176,8 @@ class Actor:
             scene.display(prop, m, group=group, anchor=anchor, bright=bright)
 
         show(self.body, torso @ mat_t(-8, -2, -8))
-        neck = torso @ mat_t(0, 12, 0) @ self.rot(*head)
+        dx, dy, dz = neck_offset
+        neck = torso @ mat_t(dx, 12 + dy, dz) @ self.rot(*head)
         show(self.head, neck @ mat_t(-8, -4, -8))
         frames = {"root": root, "body": torso}
         for side, sx, up, fore in (("r", 1, arm_r, fore_r), ("l", -1, arm_l, fore_l)):
