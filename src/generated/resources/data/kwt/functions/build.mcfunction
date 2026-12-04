@@ -419,8 +419,8 @@ setblock -4 99 5 kwt:floor_5ff67f
 setblock -4 100 -1 kwt:wall_ece054
 setblock -4 100 0 kwt:mix_4e583c[facing=north]
 setblock -4 100 1 kwt:mix_1589ed[facing=north]
-setblock -4 100 2 kwt:mix_a94672[facing=north]
-setblock -4 100 3 kwt:mix_16f3ef[facing=north]
+setblock -4 100 2 kwt:mix_ae949a[facing=north]
+setblock -4 100 3 kwt:mix_148533[facing=north]
 setblock -4 100 4 kwt:mix_65eb14[facing=north]
 setblock -4 100 5 kwt:wall_ece054
 setblock -4 101 -1 kwt:wall_aa83d5
@@ -470,8 +470,8 @@ setblock -3 99 5 kwt:floor_5ff67f
 setblock -3 100 -1 kwt:wall_ece054
 setblock -3 100 0 kwt:mix_a95de7[facing=north]
 setblock -3 100 1 kwt:mix_8e3db5[facing=north]
-setblock -3 100 2 kwt:mix_43a765[facing=north]
-setblock -3 100 3 kwt:mix_ea75bf[facing=north]
+setblock -3 100 2 kwt:mix_3f282b[facing=north]
+setblock -3 100 3 kwt:mix_7330be[facing=north]
 setblock -3 100 4 kwt:mix_eeb3bd[facing=north]
 setblock -3 100 5 kwt:mix_e28e95[facing=north]
 setblock -3 100 6 kwt:winter_sky_ff2114[facing=north]

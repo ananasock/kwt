@@ -8,7 +8,7 @@ import numpy as np
 from PIL import Image
 
 from . import mats as M
-from .core import Img, Prop, Solid, Tile
+from .core import Img, Prop, Solid, Tile, mat_r, mat_t
 
 BUCKET_WHITE = Solid("#cfc6ae")
 CHIP = [Solid("#e48412"), Solid("#f0a028"), Solid("#cd690a"), Solid("#fabe46")]
@@ -44,37 +44,34 @@ def mound(p, x0, y0, z0, top, mat, support=None):
 
 # --------------------------------------------------------------------------- small props
 
-def _bucket_filling(p, rim):
+def bucket_filling(p, rim=7.85):
     # The crumb bed follows the inside of the octagon, so it can't poke through the lip.
     spans = (1.14, 1.68, 2.18, 2.56, 2.56, 2.56, 2.56, 2.18, 1.68, 1.14)
     for j, span in enumerate(spans):
         z = 8 + (j - 5) * 0.51
         p.box(8 - span, rim - 0.5, z, 8 + span, rim + 0.06, z + 0.51, "#ab530b", skip=("down",))
 
-    # Two tilted facets meet at each ridge. The dark edges remain visible between flakes.
+    # Each flake has its own yaw and tipped cross-section. Keep the folds on a common pivot.
     chips = (
-        (-1.55, -1.48, .51, 1.48, 1.43, "z", 1), (0.08, -1.82, .40, 1.75, 1.31, "y", 0),
-        (1.55, -1.35, .60, 1.46, 1.51, "y", 2), (-1.98, -.16, .39, 1.12, 1.64, "x", 0),
-        (-.68, -.62, .84, 1.85, 1.26, "y", 2), (.87, -.47, .93, 1.40, 1.65, "z", 0),
-        (1.95, .04, .51, 1.02, 1.55, "x", 1), (-1.53, 1.12, .65, 1.49, 1.58, "z", 0),
-        (-.20, .75, 1.14, 1.82, 1.32, "y", 1), (1.27, 1.33, .79, 1.72, 1.48, "x", 2),
-        (-.42, 1.88, .62, 1.59, 1.18, "x", 0),
+        (2.02, 1.18, .81, 1.73, 1.25, 32, 34, 0), (.42, 1.57, 1.17, 1.68, 1.35, -14, 37, 1),
+        (-1.18, 1.35, .80, 1.59, 1.42, 60, 29, 2), (-2.18, .08, .71, 1.50, 1.65, -37, 49, 0),
+        (1.20, -.07, .73, 1.82, 1.28, -48, 24, 2), (-.45, .03, .78, 1.60, 1.62, 21, 43, 0),
+        (2.01, -1.08, .51, 1.55, 1.62, -27, 28, 1), (.93, -1.42, .47, 1.63, 1.30, 57, 33, 0),
+        (-.97, -1.14, .55, 1.93, 1.41, -55, 39, 2), (-1.86, -1.28, .47, 1.38, 1.44, 14, 31, 1),
+        (.04, -2.15, .36, 1.71, 1.40, 41, 23, 2), (.18, -.85, .89, 1.53, 1.40, -21, 31, 1),
     )
-    colours = (("#ffa719", "#e47d0c", "#a74708"), ("#f5b444", "#d77a18", "#9b480e"),
-               ("#ff9820", "#dd6906", "#ad4e08"))
-    for x, z, rise, w, d, axis, colour in chips:
-        x, y, z = 8 + x, rim + rise, 8 + z
+    colours = (("#ffb32c", "#ee8809", "#ab4c07"), ("#ed9e2e", "#cf6a08", "#8b3d06"),
+               ("#ff9b13", "#db7103", "#a94d01"))
+    facets = []
+    for i, (x, z, rise, w, d, turn, slope, colour) in enumerate(chips):
         light, amber, crust = colours[colour]
-        if axis == "y":
-            turn = ("y", (22.5, -22.5, 45)[colour], (x, y, z))
-            p.box(x - w*.5, y - .22, z - d*.42, x + w*.5, y, z + d*.12, crust, up=light, rot=turn)
-            p.box(x - w*.36, y - .28, z + d*.12, x + w*.43, y - .08, z + d*.5, crust, up=amber, rot=turn)
-            continue
-        for side, top in ((-1, light), (1, amber)):
-            x1, x2 = (x - w/2, x + w/2) if axis == "x" else sorted((x, x + side*w/2))
-            z1, z2 = (z - d/2, z + d/2) if axis == "z" else sorted((z, z + side*d/2))
-            tilt = 22.5 * side * (1 if axis == "x" else -1)
-            p.box(x1, y - 0.18, z1, x2, y, z2, crust, up=top, rot=(axis, tilt, (x, y, z)))
+        chip = Prop(f"chip_{i}", collide=False, hidden=True, label="Folded Chip")
+        chip.box(-w/2, -.20, -d*.48, w*.43, 0, 0, crust, up=light)
+        chip.box(-w*.38, -.20, 0, w/2, 0, d*.52, crust, up=amber, rot=("x", 22.5, (0, 0, 0)))
+        m = mat_t(8 + x, rim + rise, 8 + z) @ mat_r("y", turn) @ mat_r("x", -slope)
+        facets.append((chip, m))
+    return facets
+
 
 
 def bucket(name="bucket", chips=True, striped=False):
@@ -107,14 +104,15 @@ def bucket(name="bucket", chips=True, striped=False):
         front = None
         if chips and not striped:
             front = pix([paper[i]], {"a": "#ad9c80", "m": "#998a70", "b": "#8c7f67"})
-        ring(a, ya, yb, 0.19, red if striped else side, side if striped else red, front=front)
+        if i < 2 and chips and not striped:
+            red = side
+        ring(a, ya, yb, 0.19, red if striped else side, side if striped else red,
+             lip=side if not striped and i < (2 if chips else 1) else None, front=front)
     p.box(6.4, y0, 6.4, 9.6, y0 + 0.25, 9.6, BUCKET_WHITE)
     yr = y0 + h - 0.35
     ring(3.05, yr, yr + 0.6, 0.41, BUCKET_WHITE, BUCKET_WHITE, lip=Solid("#e3d6bd"))
     if not striped:
         p.box(7.03, y0 + 0.4, 5.80, 8.97, y0 + 0.91, 5.90, "#191a16")
-    if chips:
-        _bucket_filling(p, yr + 0.6)
     return p
 
 
@@ -332,11 +330,26 @@ def bump(nx, nz, peaks, floor=0.0):
     return np.rint(h).astype(int)
 
 
-def draped_heap(name, nx, nz, peaks, support):
-    """Blanket pile draped over furniture: cloth only where the bump surface rises above `support`
-    (an nz x nx array of heights)."""
-    p = Prop(name, collide=False, sound="wool", label="Blanket Heap")
-    return mound(p, 0, 0, 0, bump(nx, nz, peaks), M.HEAP, support=np.ceil(support).astype(int))
+def arm_throw():
+    """Layered grey throw, drawn over the south arm in living-room coordinates."""
+    p = Prop("blanket_heap", collide=False, sound="wool", label="Folded Throw")
+    cloth = M.HEAP
+    edge, light, shade = "#a99d85", "#d8ccae", "#978e7b"
+    # Each tuple is an exposed tread and the free edge hanging below it.
+    folds = ((37.2, 55.6, 44.0, 58.0, 3.7), (35.0, 54.7, 45.1, 57.2, 8.4),
+             (33.0, 52.7, 46.0, 56.2, 11.1), (32.1, 50.4, 46.5, 54.0, 12.1),
+             (32.7, 47.8, 46.3, 51.8, 12.9), (33.3, 39.3, 45.6, 49.3, 13.8))
+    for x1, z1, x2, z2, top in folds:
+        p.box(x1, .8, z1, x2, top, z2, cloth, up=light, east=edge)
+        p.box(x1, top-.22, z2, x2, top, z2+.09, edge, south=light, up=light)
+    for x, z, w, top in ((46.3, 41, 1.0, 12.7), (47.3, 42.2, .85, 11.8), (48.15, 44.3, .8, 10.3),
+                          (48.95, 46.4, .65, 8.2), (45.4, 52.8, .9, 9.6)):
+        p.box(x, 1.8, z, x+w, top, z+7, edge, east=shade, up=light)
+    # Narrow overlaps break the long vertical front face without turning it into a staircase.
+    for x, z, w, low, high in ((33.7, 56.2, 6.8, 3.1, 10.4), (36.0, 57.3, 4.7, 1.2, 8.0),
+                              (38.1, 58.0, 4.4, .8, 4.4), (40.8, 57.3, 1.1, .9, 7.3)):
+        p.box(x, low, z, x+w, high, z+.2, edge, south=cloth, up=light)
+    return p
 
 
 def seat_heap(nx, nz, peaks, name):

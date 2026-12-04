@@ -4,7 +4,6 @@ All coordinates are scene px (16 px = 1 block). Origin: the living room's north-
 the floor; x east, y up, z south. "North" is the window wall with the blinds, west the kitchen, east
 the TV. The whole scene is turned when placed in the world (see SCENE_TURNS).
 """
-import numpy as np
 
 from . import bedroom
 from . import mats as M
@@ -77,14 +76,7 @@ def living_room(scene):
 
     # --- sofa facing east, blankets
     scene.place(P.sofa(SOFA_W), SOFA_X0, 0, SOFA_Z0, east)
-    # Big heap draped around the sofa's south-east corner: on the seat, past the short arm and
-    # down the south side to the floor. Grid origin (26, 36), 27 x 25 px.
-    gx, gz, nx, nz = 26, 36, 27, 25
-    support = np.array([[P.sofa_support(gz + j + 0.5 - SOFA_Z0, SEAT_FRONT - (gx + i + 0.5), SOFA_W)
-                         for i in range(nx)] for j in range(nz)])
-    scene.place(P.draped_heap("blanket_heap", nx, nz,
-                              [(14.5, 11.5, 8.5, 11, 15.4, 2.0), (14.5, 17.5, 7.8, 5.6, 13.6, 2.2)],
-                              support), gx, 0, gz, anchor="origin")
+    scene.place(P.arm_throw(), anchor="origin")
     scene.place(P.seat_heap(12, 12, [(6, 5, 6, 6, 3.7, 1.4), (8, 9, 4, 3, 2.4, 1.5)], "seat_heap_north"),
                 34, SEAT_TOP, 13.5)
     scene.place(P.remote(), 41 - 8, 10.0, 38.7 - 8, anchor="origin")
@@ -144,22 +136,29 @@ def living_room(scene):
 def poses(scene):
     actor = Actor(seated=True)
     bucket = P.bucket()
+    flakes = P.bucket_filling(bucket)
+    lap = mat_t(-0.66, 9.86, -1.94) @ mat_s(1.11, 0.84, 1.11) @ mat_t(-8, 0, -8)
     # Frame 3: the wrist and rim outlines constrain the arms independently of the head.
-    actor.pose(scene, "sit3", (36.06, 0, 32.36), yaw=-90, hip=9.77,
-               body=(36.9, 2.6, 1.6), head=(-39.5, -3.2, 3.4), neck_offset=(0.31, -0.2, -2.21),
-               arm_r=(-29.9, -10.7, 12.4), fore_r=(4.6, 17.6, -1.5),
-               arm_l=(-15.2, 12, -19.9), fore_l=(39.5, -38.6, 10.4),
+    actor.pose(scene, "sit3", (36.99, 0, 31.09), yaw=-90, hip=9.94,
+               body=(37.9, 7.5, -2.2), head=(-39.7, -11.0, 10.8), neck_offset=(0.22, 0.36, -1.43),
+               arm_r=(33.4, 8.7, -4.6), fore_r=(-87.3, 8.7, 0.3),
+               arm_l=(8.2, 1.6, 6.6), fore_l=(5.3, -32.8, 11.0),
                leg_r=(88, 0, 10), leg_l=(88, 0, -10), shin_r=(-88, 0, 0), shin_l=(-88, 0, 0),
-               extras=[(bucket, "root", mat_t(-0.66, 9.86, -1.94) @ mat_s(1.11, 0.84, 1.11)
-                        @ mat_t(-8, 0, -8))], bright=(15, 0))
+               bright=(15, 0))
+    # The bucket stays between the thighs while the hands move above the cushion.
+    close = mat_t(36.06, 0, 32.36) @ mat_r("y", -90) @ lap
+    for prop, local in [(bucket, mat_s(1)), *flakes]:
+        scene.display(prop, close @ local, group="sit3", bright=(15, 0))
     # In the doorway profile the near forearm is up and the bucket tips out past the elbow.
     actor.pose(scene, "sit4", (38.81, 0, 29.19), yaw=-83.2, hip=7.51,
                body=(-12.1, -3.9, 5.7), head=(-1.7, 5.1, 17.6),
                arm_r=(55.8, -9.8, 10.1), fore_r=(88.6, -2.1, 0.3), arm_l=(28, -6, -10), fore_l=(51, -9, -8),
                leg_r=(91, 0, 9), leg_l=(91, 0, -9), shin_r=(-76, 0, 0), shin_l=(-78, 0, 0),
                bright=(14, 2))
-    scene.display(bucket, mat_t(45.74, 9, 36.07) @ mat_r("y", -60.4) @ mat_r("x", -12.9)
-                  @ mat_s(1.07, 0.9, 1.07) @ mat_t(-8, 0, -8), group="sit4", bright=(15, 2))
+    carried = (mat_t(45.74, 9, 36.07) @ mat_r("y", -60.4) @ mat_r("x", -12.9)
+               @ mat_s(1.07, 0.9, 1.07) @ mat_t(-8, 0, -8))
+    for prop, local in [(bucket, mat_s(1)), *flakes]:
+        scene.display(prop, carried @ local, group="sit4", bright=(15, 2))
     # Frame 2: the rear of the head fills the right third, with one glasses temple in profile.
     actor.pose(scene, "sit2", (38.5, 0, 37.45), yaw=-116.1, hip=8.42,
                body=(-38.1, 4.2, 0.7), head=(32.4, 26, 14.2), neck_offset=(-0.49, 1.68, -1.01),
