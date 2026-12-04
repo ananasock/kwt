@@ -8,12 +8,15 @@ import numpy as np
 
 
 class Camera:
-    def __init__(self, pos, yaw, pitch, fov=None, size=(1280, 720), f=None):
+    def __init__(self, pos, yaw, pitch, fov=None, size=(1280, 720), f=None, center=None, roll=0.0):
+        """`center` is the principal point in pixels (default: image centre; the reference frames are
+        off-centre crops). `roll` in degrees, clockwise seen from behind the camera."""
         self.pos = np.array(pos, dtype=float)
         self.yaw = float(yaw)
         self.pitch = float(pitch)
+        self.roll = float(roll)
         self.w, self.h = size
-        self.cx, self.cy = self.w / 2, self.h / 2
+        self.cx, self.cy = center if center is not None else (self.w / 2, self.h / 2)
         self.f = f if f is not None else (self.h / 2) / math.tan(math.radians(fov) / 2)
 
     @property
@@ -26,6 +29,9 @@ class Camera:
         fwd = np.array([-math.sin(yw) * math.cos(pt), -math.sin(pt), math.cos(yw) * math.cos(pt)])
         right = np.array([-math.cos(yw), 0.0, -math.sin(yw)])
         up = np.cross(right, fwd)
+        if self.roll:
+            c, s = math.cos(math.radians(self.roll)), math.sin(math.radians(self.roll))
+            right, up = c * right - s * up, s * right + c * up
         return right, up, fwd
 
     def project(self, p):

@@ -423,14 +423,20 @@ class Scene:
         self.displays[group].append((prop, self.R @ matrix, self.turn_point(anchor), bright))
         return self
 
-    def camera(self, name, pos, yaw, pitch, *, fov=None, f=None, size=(1280, 720), key=None, fill=None, **extra):
+    def camera(self, name, pos, yaw, pitch, *, fov=None, f=None, size=(1280, 720), key=None, fill=None,
+               center=None, roll=0.0, **extra):
         """Register a shot from scene-space camera parameters (pos in scene px, Minecraft yaw
-        relative to scene axes). Returns the world-space shot dict."""
+        relative to scene axes). `center` is the principal point in pixels when the frame is an
+        off-centre crop, `roll` is in degrees clockwise. Returns the world-space shot dict."""
         if fov is None:
             fov = 2 * math.degrees(math.atan(size[1] / 2 / f))
         w = self.world(pos)
         shot = {"name": name, "pos": [round(float(v), 4) for v in w], "yaw": round(yaw + 90 * self.turns, 3),
                 "pitch": round(pitch, 3), "fov": round(fov, 3), "size": list(size)}
+        if roll:
+            shot["roll"] = round(float(roll), 3)
+        if center is not None:
+            shot["shift"] = [round(2 * center[0] / size[0] - 1, 5), round(1 - 2 * center[1] / size[1], 5)]
         if key is not None:
             # Light directions for the entity shading (scene axes, pointing at the light).
             shot["key"] = [round(float(v), 4) for v in self.turn_point(key)]

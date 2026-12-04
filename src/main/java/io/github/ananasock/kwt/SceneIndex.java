@@ -36,6 +36,10 @@ public final class SceneIndex {
         /** Entity key and fill light directions (pointing at the light); length sets the strength. */
         public float[] key;
         public float[] fill;
+        /** Camera roll in degrees, clockwise seen from behind. */
+        public float roll = 0;
+        /** Principal point offset from the image centre in NDC units (x right, y up), or null. */
+        public float[] shift;
         public String[] pre = new String[0];
     }
 

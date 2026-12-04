@@ -65,7 +65,7 @@ public final class KwtCommands {
         player.setGameMode(GameType.SPECTATOR);
         player.teleportTo(source.getLevel(), shot.pos[0], shot.pos[1] - player.getEyeHeight(), shot.pos[2],
                 shot.yaw, shot.pitch);
-        sendCamera(player, shot.fov, shot.gamma, shot.key, shot.fill);
+        sendCamera(player, shot.fov, shot.gamma, shot.key, shot.fill, shot.roll, shot.shift);
         source.sendSuccess(
                 () -> Component.literal("Camera at shot " + name + " (F1 hides the HUD, /kwt free resets)"), false);
         return 1;
@@ -74,17 +74,21 @@ public final class KwtCommands {
     private static int free(CommandSourceStack source) throws CommandSyntaxException {
         ServerPlayer player = source.getPlayerOrException();
         player.setGameMode(GameType.CREATIVE);
-        sendCamera(player, -1, -1, null, null);
+        sendCamera(player, -1, -1, null, null, 0, null);
         return 1;
     }
 
-    private static void sendCamera(ServerPlayer player, double fov, double gamma, float[] key, float[] fill) {
+    private static void sendCamera(ServerPlayer player, double fov, double gamma, float[] key, float[] fill,
+            float roll, float[] shift) {
         FriendlyByteBuf buf = PacketByteBufs.create();
         buf.writeDouble(fov);
         buf.writeDouble(gamma);
         boolean lit = key != null && fill != null;
         for (int i = 0; i < 3; i++) buf.writeFloat(lit ? key[i] : Float.NaN);
         for (int i = 0; i < 3; i++) buf.writeFloat(lit ? fill[i] : 0f);
+        buf.writeFloat(roll);
+        buf.writeFloat(shift != null ? shift[0] : 0f);
+        buf.writeFloat(shift != null ? shift[1] : 0f);
         ServerPlayNetworking.send(player, KwtMod.CAMERA_PACKET, buf);
     }
 }
