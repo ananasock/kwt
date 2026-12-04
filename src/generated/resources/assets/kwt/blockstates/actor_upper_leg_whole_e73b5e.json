@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "kwt:block/actor_upper_leg_whole_e73b5e"}, "facing=east": {"model": "kwt:block/actor_upper_leg_whole_e73b5e", "y": 90}, "facing=south": {"model": "kwt:block/actor_upper_leg_whole_e73b5e", "y": 180}, "facing=west": {"model": "kwt:block/actor_upper_leg_whole_e73b5e", "y": 270}}}

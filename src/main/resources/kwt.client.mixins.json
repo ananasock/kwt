@@ -2,7 +2,7 @@
   "required": true,
   "package": "io.github.ananasock.kwt.mixin",
   "compatibilityLevel": "JAVA_17",
-  "client": ["GameRendererMixin"],
+  "client": ["GameRendererMixin", "LightingMixin"],
   "injectors": {
     "defaultRequire": 1
   }

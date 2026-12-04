@@ -1,7 +1,8 @@
-forceload add -11 -1 0 5
+forceload add -11 -2 2 13
 kill @e[tag=kwt]
-fill -11 99 -1 0 99 5 minecraft:air
-fill -11 100 -1 0 100 5 minecraft:air
-fill -11 101 -1 0 101 5 minecraft:air
-fill -11 102 -1 0 102 5 minecraft:air
-fill -11 103 -1 0 103 5 minecraft:air
+fill -11 99 -2 2 99 13 minecraft:air
+fill -11 100 -2 2 100 13 minecraft:air
+fill -11 101 -2 2 101 13 minecraft:air
+fill -11 102 -2 2 102 13 minecraft:air
+fill -11 103 -2 2 103 13 minecraft:air
+fill -11 104 -2 2 104 13 minecraft:air

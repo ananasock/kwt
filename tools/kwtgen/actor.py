@@ -8,25 +8,25 @@ from PIL import Image
 
 from .core import Img, Prop, Solid, mat_r, mat_t
 
-HAIR = (122, 82, 48)
-HAIR_DK = (92, 60, 34)
-HAIR_LT = (150, 106, 62)
-SKIN = (232, 178, 138)
-SKIN_LT = (240, 196, 160)
-SKIN_DK = (206, 150, 112)
-CREAM = (232, 222, 198)
-CREAM_DK = (214, 202, 176)
-RED = (168, 62, 44)
-NAVY = (44, 60, 104)
-NAVY_DK = (36, 48, 88)
-WHITE = (240, 234, 218)
-COLLAR = (44, 44, 48)
-PANTS = (52, 52, 56)
-PANTS_LT = (78, 78, 84)
-PANTS_DK = (30, 30, 34)
-GLASS = (22, 22, 24)
-LENS = (244, 238, 222)
-LENS_DK = (222, 214, 196)
+HAIR = (62, 38, 14)
+HAIR_DK = (44, 26, 8)
+HAIR_LT = (92, 60, 24)
+SKIN = (232, 186, 122)
+SKIN_LT = (240, 202, 146)
+SKIN_DK = (204, 152, 96)
+CREAM = (178, 156, 114)
+CREAM_DK = (160, 138, 98)
+RED = (88, 24, 12)
+NAVY = (12, 18, 38)
+NAVY_DK = (7, 11, 26)
+WHITE = (196, 176, 136)
+COLLAR = (22, 22, 24)
+PANTS = (26, 24, 20)
+PANTS_LT = (44, 42, 38)
+PANTS_DK = (13, 12, 10)
+GLASS = (9, 9, 10)
+LENS = (230, 200, 158)
+LENS_DK = (204, 176, 138)
 
 
 def img(rows):
@@ -163,7 +163,7 @@ class Actor:
 
     def pose(self, scene, group, pos, yaw=0, *, body=(0, 0, 0), head=(0, 0, 0), arm_r=(0, 0, 0), arm_l=(0, 0, 0),
              fore_r=(0, 0, 0), fore_l=(0, 0, 0), leg_r=(0, 0, 0), leg_l=(0, 0, 0), shin_r=(0, 0, 0),
-             shin_l=(0, 0, 0), hip=12.0, extras=()):
+             shin_l=(0, 0, 0), hip=12.0, extras=(), bright=False, neck_offset=(0, 0, 0)):
         """Angles are (pitch, yaw, roll) in degrees; pitch > 0 swings a limb forward, roll > 0
         swings toward the figure's right. `hip` is the hip height above `pos`. `extras` are
         (prop, attach, matrix) with attach in {"root", "body", "hand_r", "hand_l"}."""
@@ -173,10 +173,11 @@ class Actor:
         anchor = (torso @ np.array([0, 6, 0, 1.0]))[:3]
 
         def show(prop, m):
-            scene.display(prop, m, group=group, anchor=anchor)
+            scene.display(prop, m, group=group, anchor=anchor, bright=bright)
 
         show(self.body, torso @ mat_t(-8, -2, -8))
-        neck = torso @ mat_t(0, 12, 0) @ self.rot(*head)
+        dx, dy, dz = neck_offset
+        neck = torso @ mat_t(dx, 12 + dy, dz) @ self.rot(*head)
         show(self.head, neck @ mat_t(-8, -4, -8))
         frames = {"root": root, "body": torso}
         for side, sx, up, fore in (("r", 1, arm_r, fore_r), ("l", -1, arm_l, fore_l)):
@@ -191,5 +192,5 @@ class Actor:
             knee = joint @ mat_t(0, -6, 0) @ self.rot(*shin)
             show(self.lower_leg, knee @ mat_t(-8, -8, -8))
         for prop, attach, m in extras:
-            scene.display(prop, frames[attach] @ m, group=group, anchor=anchor)
+            scene.display(prop, frames[attach] @ m, group=group, anchor=anchor, bright=bright)
         return frames
