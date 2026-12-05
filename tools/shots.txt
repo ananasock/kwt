@@ -1,0 +1,8 @@
+# name        feet_x feet_y feet_z   yaw    pitch  time     (feet = eye - 1.62; field of view 40 degrees)
+wide          13.73  24.72  13.34    139.0  16.8   6000
+front         4.5    21.28  11.0     180    2      6000
+detail        8.6    21.28  7.2      149.3  9.2    6000
+grate         8.2    22.58  6.4      143.4  40.5   6000
+ceiling       7.4    19.98  6.2      137.6  -22.7  6000
+railing       6.4    20.68  4.6      -122.6 16.9   6000
+wide_night    13.73  24.72  13.34    139.0  16.8   18000
