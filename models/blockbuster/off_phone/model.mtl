@@ -1,0 +1,7 @@
+newmtl atlas
+Ka 1 1 1
+Kd 1 1 1
+Ks 0 0 0
+illum 1
+map_Kd skins/default.png
+map_Kd_path b.a:off_phone/skins/default.png
