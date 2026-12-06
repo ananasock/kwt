@@ -1,0 +1,5 @@
+blockbuster.timeline.animator.readout=Курсор: такт %1$d | %2$s с (%3$d кадров)
+blockbuster.timeline.animator.help=I — вставить ключ | Ctrl+Z — отмена | Ctrl+Y — повтор | Ctrl+Shift+L — слой конечности
+blockbuster.timeline.animator.help_compact=I | Ctrl+Z/Y | Ctrl+Shift+L
+blockbuster.timeline.animator.legend_key=Ключ позы
+blockbuster.timeline.animator.legend_bar=Переход
