@@ -1,0 +1,3 @@
+blockbuster.timeline.animator.readout=Playhead: tick %1$d | %2$s s (%3$d frames)
+blockbuster.timeline.animator.help=I insert key | Ctrl+Z undo | Ctrl+Y redo | Ctrl+Shift+L limb layer
+blockbuster.timeline.animator.help_compact=I | Ctrl+Z/Y | Ctrl+Shift+L
