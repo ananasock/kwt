@@ -376,6 +376,8 @@ class Scene:
         self.lights = {}
         self.displays = defaultdict(list)  # group -> [(prop, 4x4 px matrix, anchor px)], world axes
         self.whole = {}
+        self.meshes = {}
+        self.spots = []
         self.shots = []
         self.commands = defaultdict(list)  # group -> raw commands
         self.textures = Textures()
@@ -415,12 +417,22 @@ class Scene:
     def display(self, prop, matrix, group="build", anchor=None, bright=False):
         """Free-form copy of a whole prop as a block_display. `matrix` maps prop px to scene px.
         `bright` renders it at full light (screens)."""
-        self.whole[prop.name] = prop
+        (self.meshes if hasattr(prop, "quads") else self.whole)[prop.name] = prop
         matrix = np.array(matrix, dtype=float)
         if anchor is None:
             a, b = prop.bounds()
             anchor = (matrix @ np.append((a + b) / 2, 1.0))[:3]
         self.displays[group].append((prop, self.R @ matrix, self.turn_point(anchor), bright))
+        return self
+
+    def spot(self, pos, direction, *, color=(1.0, 1.0, 1.0), intensity=40.0, range=10.0, inner=22.0, outer=42.0):
+        """Shader spotlight (not Minecraft light): the client relights the rendered frame inside the
+        cone. `pos` in scene px, `direction` in scene axes, `range` in blocks, cone half-angles in degrees."""
+        d = self.R[:3, :3] @ np.asarray(direction, dtype=float)
+        d /= np.linalg.norm(d)
+        self.spots.append({"pos": [round(float(v), 4) for v in self.world(pos)],
+                           "dir": [round(float(v), 4) for v in d], "color": list(color),
+                           "intensity": intensity, "range": range, "inner": inner, "outer": outer})
         return self
 
     def camera(self, name, pos, yaw, pitch, *, fov=None, f=None, size=(1280, 720), **extra):
@@ -527,6 +539,22 @@ class Scene:
                 props_of[id(bx)] = prop
             whole_ids[name] = register(prop.name + "_whole", boxes, [prop], True)
 
+        # Mesh props keep their triangles; client/MeshModel.java bakes assets/kwt/meshes/<name>.json.
+        (assets / "meshes").mkdir()
+        for name, mesh in self.meshes.items():
+            block_id = whole_ids[name] = f"mesh_{name}"
+            lo, hi = mesh.bounds()
+            defs["mesh:" + name] = {"id": block_id, "light": 0, "emissive": False, "solid": False,
+                                    "collide": False, "hidden": False, "layer": "cutout", "sound": mesh.sound,
+                                    "shape": [[r4(max(0, v)) for v in lo] + [r4(min(16, v)) for v in hi]]}
+            (assets / f"meshes/{name}.json").write_text(json.dumps(
+                {"texture": f"kwt:block/{block_id}", "quads": mesh.quads()}, separators=(",", ":")))
+            mesh.skin.save(assets / f"textures/block/{block_id}.png")
+            variants = {f"facing={d}": ({"model": f"kwt:mesh/{name}"} | ({"y": 90 * i} if i else {}))
+                        for i, d in enumerate(("north", "east", "south", "west"))}
+            (assets / f"blockstates/{block_id}.json").write_text(json.dumps({"variants": variants}))
+            lang[f"block.kwt.{block_id}"] = mesh.label
+
         for name, img in self.textures.images.items():
             img.save(assets / f"textures/block/{name}.png", optimize=True)
         (assets / "lang/en_us.json").write_text(json.dumps(lang, indent=1, sort_keys=True))
@@ -584,7 +612,7 @@ class Scene:
         (data / "functions/build.mcfunction").write_text("\n".join(build) + "\n")
         (data / "functions/clear.mcfunction").write_text("\n".join(clear) + "\n")
 
-        index = {"blocks": list(defs.values()), "shots": self.shots}
+        index = {"blocks": list(defs.values()), "shots": self.shots, "spots": self.spots}
         (out / "kwt_index.json").write_text(json.dumps(index, separators=(",", ":")))
         return {"blocks": len(defs), "cells": len(placed), "textures": len(self.textures.images),
                 "displays": sum(len(v) for v in self.displays.values()), "build_commands": len(build)}

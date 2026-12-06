@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "kwt:mesh/tea_cup"}, "facing=east": {"model": "kwt:mesh/tea_cup", "y": 90}, "facing=south": {"model": "kwt:mesh/tea_cup", "y": 180}, "facing=west": {"model": "kwt:mesh/tea_cup", "y": 270}}}

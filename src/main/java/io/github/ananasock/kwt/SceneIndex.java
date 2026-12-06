@@ -36,8 +36,20 @@ public final class SceneIndex {
         public String[] pre = new String[0];
     }
 
+    /** Shader spotlight, see client/Flashlight.java. Position in world blocks, cone half-angles in degrees. */
+    public static final class Spot {
+        public double[] pos;
+        public float[] dir;
+        public float[] color = {1, 1, 1};
+        public float intensity = 40;
+        public float range = 10;
+        public float inner = 22;
+        public float outer = 42;
+    }
+
     public List<BlockDef> blocks = new ArrayList<>();
     public List<Shot> shots = new ArrayList<>();
+    public List<Spot> spots = new ArrayList<>();
 
     public static SceneIndex load() {
         try (InputStream in = SceneIndex.class.getResourceAsStream("/kwt_index.json")) {

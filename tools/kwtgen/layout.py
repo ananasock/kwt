@@ -4,12 +4,28 @@ All coordinates are scene px (16 px = 1 block). Origin: the living room's north-
 the floor; x east, y up, z south. "North" is the window wall with the blinds, west the kitchen, east
 the TV. The whole scene is turned when placed in the world (see SCENE_TURNS).
 """
+from pathlib import Path
 import numpy as np
 
 from . import mats as M
 from . import props as P
 from .actor import Actor
 from .core import Prop, Scene, Solid, mat_r, mat_t
+from .mesh import Mesh
+
+PROPS = Path(__file__).resolve().parents[2] / "props"
+
+
+def aim(pos, direction):
+    """Matrix that stands a mesh prop on its base centre at `pos` with its back (+z) along `direction`."""
+    d = np.asarray(direction, dtype=float)
+    d /= np.linalg.norm(d)
+    u = np.array([0.0, 1.0, 0.0]) - d[1] * d
+    u /= np.linalg.norm(u)
+    m = np.eye(4)
+    m[:3, 0], m[:3, 1], m[:3, 2] = np.cross(u, d), u, d
+    return mat_t(*pos) @ m @ mat_t(-8, 0, -8)
+
 
 ORIGIN = (0, 100, 0)  # world block of the scene origin
 
@@ -85,6 +101,15 @@ def living_room(scene):
     scene.place(P.seat_heap(12, 12, [(6, 5, 6, 6, 5, 1.4), (8, 9, 4, 3, 3, 1.5)], "seat_heap_north"),
                 34, SEAT_TOP, 13.5)
     scene.place(P.remote(), 41 - 8, 13, 40 - 8, anchor="origin")
+
+    # --- imported mesh props: the phone leans screen-first on the sofa front, its back and the
+    # flashlight LED on the camera island look across the rug toward the TV wall
+    phone = Mesh(PROPS / "off_phone")
+    beam = np.array([29.5, 9.0, 16.0])
+    stand = aim((SEAT_FRONT + 1.6, 0, 24), beam)
+    scene.display(phone, stand)
+    scene.spot((stand @ (7.48, 2.95, 8.3, 1.0))[:3], beam, intensity=7.0)
+    scene.display(Mesh(PROPS / "tea_cup", sound="stone"), mat_t(55, 0, 21) @ mat_r("y", 30) @ mat_t(-8, 0, -8))
     scene.place(P.throw_blanket(), 31, 14, 36, east, anchor="origin")
     scene.place(P.rug(28, 44), 47, 0, 13.5)
 
@@ -168,6 +193,9 @@ def cameras(scene):
                  pre=["function kwt:pose/sit3"])
     scene.camera("frame2", (24.7, 23.4, 19.2), -70.0, 3.9, f=1012, size=(1183, 721), gamma=0.0,
                  pre=["function kwt:pose/sit2"])
+    # Close-ups that check the phone mesh, its LED glare and the lit side of the room.
+    scene.camera("phone", (60, 7, 18), 65.9, 18.8, fov=45, gamma=0.0, pre=["function kwt:pose/sit2"])
+    scene.camera("beam", (40, 30, 2), -35.0, 25.0, fov=75, gamma=0.0, pre=["function kwt:pose/sit2"])
 
 
 def build():

@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "kwt:mesh/off_phone"}, "facing=east": {"model": "kwt:mesh/off_phone", "y": 90}, "facing=south": {"model": "kwt:mesh/off_phone", "y": 180}, "facing=west": {"model": "kwt:mesh/off_phone", "y": 270}}}
