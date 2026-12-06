@@ -1,0 +1,6 @@
+blockbuster.animator.tools.undo=Undo edit
+blockbuster.animator.tools.redo=Redo edit
+blockbuster.animator.tools.start=Layer: mark source start
+blockbuster.animator.tools.end=Layer: copy through current tick
+blockbuster.animator.tools.apply=Layer: apply to selected limb here
+blockbuster.animator.tools.cancel=Cancel limb layer

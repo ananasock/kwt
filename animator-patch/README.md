@@ -1,0 +1,34 @@
+# Blockbuster Animator patch (Minecraft 1.12.2, Forge)
+
+This directory modifies the **Animator already present in the supplied customized Blockbuster 2.7.2 JAR**. It is separate from the Fabric 1.20.1 scene project in the parent directory. The upstream Blockbuster 2.7.1 release is not a substitute for the input.
+
+## Build
+
+With Python 3.8+, curl and a JDK 17, run:
+
+```sh
+python3 animator-patch/build.py "/path/to/original/blockbuster-2.7.2-1.12.2.jar" --test
+```
+
+The script checks the original file's SHA-256, downloads checksum-pinned compile-time dependencies, and writes a Java 8 mod to `animator-patch/build/blockbuster-2.7.2-1.12.2-animator-overlap-fix.jar`. It doesn't install anything or package Minecraft, Forge, McLib, or Metamorph. Keep the original for rollback.
+
+## Install
+
+Back up your recordings and close the game. Replace your Blockbuster JAR in the **Forge 1.12.2** profile's `mods` directory; do not keep both copies there. Keep McLib 2.4.3 and Metamorph 1.4 installed. The output is not a Fabric mod.
+
+## Using the Animator
+
+Open the recording editor, load a recording and switch to Animator (Tab). The **…** button beside the pose tools also exposes the editing commands without keyboard shortcuts.
+
+- **Undo / redo:** Ctrl+Z undoes the last edit; Ctrl+Y or Ctrl+Shift+Z reapplies it. History is local to the editor, not a backup of the recording.
+- **Timeline:** the Animator opens a dedicated timeline fitted to the whole recording. The ruler is in seconds; the header also gives the exact recording tick (20 ticks per second). Gold diamonds are editable pose keys and blue bars show the time spent blending into them. Non-pose actions, when present, have their own purple track. The ordinary recording editor retains its original action grid.
+- **Navigate and edit:** click or drag the ruler to scrub. Click a diamond to select its pose, or drag it horizontally to move the key and its transition together without crossing a neighboring morph action. Insert a pose with **I**; remove the current key with **Delete**. The header has previous key, play/pause, next key, zoom, and **Fit** controls. The wheel zooms around the pointer; Shift+wheel, middle-drag, or dragging the overview bar pans. Use the recording editor for raw action editing.
+- **Layer one limb:** on the source recording select a limb, such as `right_arm`. Put the playhead on the first tick and choose **… → Layer: mark source start**. Move to the last tick and choose **… → Layer: copy through current tick**. On the destination recording, choose the same limb and the tick where the motion should begin, then choose **… → Layer: apply to selected limb here**. **Ctrl+Shift+L** performs the current step. Use **… → Cancel limb layer** to discard the selection.
+
+For example, copy the arm from a waving recording onto a walking recording of the same custom model. The result is baked into ordinary recording actions; it doesn't add a new server-side animation format or a live, independently adjustable track. Keep a copy of the original if you want to change the source motion later.
+
+## Credits
+
+[Blockbuster](https://github.com/mchorse/blockbuster) is by McHorse and contributors. The custom Animator from the input is retained. The incremental patch sources here are distributed under GPLv3, as is upstream Blockbuster; see [COPYING](COPYING).
+
+Overlapping transitions hand off from the pose already reached at the later action's start. Extending the later key cannot move it ahead of an earlier morph. The timeline shows track and time labels only; editing instructions are kept here instead of over the animation.
