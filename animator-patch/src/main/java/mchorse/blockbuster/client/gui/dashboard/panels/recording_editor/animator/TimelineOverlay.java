@@ -1,0 +1,184 @@
+package mchorse.blockbuster.client.gui.dashboard.panels.recording_editor.animator;
+
+import java.util.List;
+import java.util.Locale;
+import mchorse.blockbuster.client.gui.dashboard.panels.recording_editor.GuiRecordTimeline;
+import mchorse.blockbuster.recording.actions.Action;
+import mchorse.blockbuster.recording.actions.MorphAction;
+import mchorse.blockbuster.recording.data.Record;
+import mchorse.mclib.client.gui.framework.elements.utils.GuiContext;
+import mchorse.mclib.client.gui.utils.ScrollArea;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.FontRenderer;
+import net.minecraft.client.gui.Gui;
+import net.minecraft.client.resources.I18n;
+
+/** Paint-only Animator timeline context. Deliberately does not participate in input. */
+public final class TimelineOverlay {
+    private static final String READOUT = "blockbuster.timeline.animator.readout";
+    private static final String KEY = "blockbuster.timeline.animator.key";
+    private static final String TRANSITION = "blockbuster.timeline.animator.transition";
+    private static final String HELP = "blockbuster.timeline.animator.help";
+    private static final String HELP_COMPACT = "blockbuster.timeline.animator.help_compact";
+    private static final int KEY_COLOR = 0xFFFFCB54;
+    private static final int TRANSITION_COLOR = 0xC34BC5E8;
+    private static final int PLAYHEAD_COLOR = 0xFFFF647C;
+    private static final int LABEL_BACKGROUND = 0xD0101720;
+    private static final int TICKS_PER_SECOND = 20;
+
+    private TimelineOverlay() {
+    }
+
+    public static void draw(GuiRecordTimeline timeline, GuiContext context) {
+        if (timeline == null || timeline.panel == null || timeline.panel.animator == null
+                || !timeline.panel.animator.isVisible()) {
+            return;
+        }
+
+        Record record = timeline.panel.record;
+        if (record == null || record.actions == null || record.actions.isEmpty()) {
+            return;
+        }
+
+        ScrollArea viewport = timeline.scroll;
+        int tickWidth = viewport.scrollItemSize;
+        if (tickWidth <= 0 || viewport.ex() <= viewport.x || viewport.ey() <= viewport.y) {
+            return;
+        }
+
+        int frameCount = record.actions.size();
+        int cursor = Math.max(0, Math.min(timeline.getCurrentTick(), frameCount - 1));
+        int origin = viewport.x - viewport.scroll;
+        int bandY = viewport.y + 1;
+        int bandBottom = Math.min(viewport.ey(), bandY + 7);
+
+        drawPoseMarkers(record, viewport, origin, tickWidth, bandY, bandBottom);
+        drawPlayhead(viewport, origin, tickWidth, cursor);
+        drawFooter(viewport, origin, tickWidth, cursor, frameCount);
+    }
+
+    private static void drawPoseMarkers(Record record, ScrollArea viewport, int origin, int tickWidth,
+            int bandY, int bandBottom) {
+        for (int tick = 0; tick < record.actions.size(); tick++) {
+            List<Action> actions = record.actions.get(tick);
+            if (actions == null) {
+                continue;
+            }
+
+            int keyX = TimelineMetrics.tickStartX(origin, tickWidth, tick);
+            for (Action action : actions) {
+                if (!(action instanceof MorphAction)) {
+                    continue;
+                }
+
+                MorphAction morphAction = (MorphAction) action;
+                if (morphAction.morph == null || !Posers.canPose(morphAction.morph)) {
+                    continue;
+                }
+
+                int duration = Math.max(0, PoseKeyframes.duration(morphAction));
+                if (duration > 0) {
+                    int endX = TimelineMetrics.tickStartX(origin, tickWidth, tick + duration);
+                    int left = Math.max(viewport.x, keyX + 1);
+                    int right = Math.min(viewport.ex(), endX);
+                    if (right > left) {
+                        Gui.func_73734_a(left, bandY + 4, right, Math.min(bandBottom, bandY + 7),
+                                TRANSITION_COLOR);
+                    }
+                }
+
+                if (keyX >= viewport.x && keyX < viewport.ex()) {
+                    Gui.func_73734_a(keyX + 1, bandY, Math.min(viewport.ex(), keyX + 4), bandY + 5,
+                            KEY_COLOR);
+                }
+            }
+        }
+    }
+
+    private static void drawPlayhead(ScrollArea viewport, int origin, int tickWidth, int cursor) {
+        int x = TimelineMetrics.tickStartX(origin, tickWidth, cursor);
+        if (x >= viewport.x && x < viewport.ex()) {
+            Gui.func_73734_a(x, viewport.y, Math.min(viewport.ex(), x + 2), viewport.ey(), PLAYHEAD_COLOR);
+        }
+    }
+
+    private static void drawFooter(ScrollArea viewport, int origin, int tickWidth, int cursor, int frameCount) {
+        FontRenderer font = Minecraft.func_71410_x().field_71466_p;
+        int fontHeight = Math.max(8, font.field_78288_b);
+        int y = viewport.ey() - fontHeight - 3;
+        int available = viewport.ex() - viewport.x - 4;
+        if (available < 38) {
+            return;
+        }
+
+        String seconds = String.format(Locale.ROOT, "%.2f", TimelineMetrics.secondsAtTick(cursor));
+        String readout = I18n.func_135052_a(READOUT, new Object[] {cursor, seconds, frameCount});
+        String help = I18n.func_135052_a(HELP, new Object[0]);
+        String compactHelp = I18n.func_135052_a(HELP_COMPACT, new Object[0]);
+        int left = viewport.x + 2;
+        int right = viewport.ex() - 2;
+        int playheadX = TimelineMetrics.tickStartX(origin, tickWidth, cursor) + tickWidth / 2;
+
+        int readoutWidth = Math.min(available, font.func_78256_a(readout) + 6);
+        int readoutX = Math.max(left, Math.min(playheadX + 4, right - readoutWidth));
+        String shownHelp = help;
+        int helpWidth = font.func_78256_a(shownHelp) + 6;
+        if (helpWidth > available) {
+            shownHelp = compactHelp;
+            helpWidth = font.func_78256_a(shownHelp) + 6;
+        }
+        if (helpWidth > available) {
+            shownHelp = fit(font, compactHelp, available - 6);
+            helpWidth = font.func_78256_a(shownHelp) + 6;
+        }
+
+        int helpX = playheadX > (left + right) / 2 ? left : right - helpWidth;
+        if (overlaps(helpX, helpX + helpWidth, readoutX, readoutX + readoutWidth)) {
+            int opposite = helpX == left ? right - helpWidth : left;
+            if (!overlaps(opposite, opposite + helpWidth, readoutX, readoutX + readoutWidth)) {
+                helpX = opposite;
+            } else {
+                shownHelp = fit(font, compactHelp, Math.max(0, readoutX - left - 8));
+                helpWidth = font.func_78256_a(shownHelp) + 6;
+                helpX = left;
+            }
+        }
+
+        drawLabel(font, readout, readoutX, y, right);
+        if (helpWidth >= 38 && !shownHelp.isEmpty()) {
+            drawLabel(font, shownHelp, helpX, y, right);
+        }
+    }
+
+    private static void drawLabel(FontRenderer font, String text, int x, int y, int right) {
+        String fitted = fit(font, text, Math.max(0, right - x - 6));
+        if (fitted.isEmpty()) {
+            return;
+        }
+        int width = font.func_78256_a(fitted) + 6;
+        Gui.func_73734_a(x, y - 1, Math.min(right, x + width), y + font.field_78288_b + 2,
+                LABEL_BACKGROUND);
+        font.func_175063_a(fitted, (float) (x + 3), (float) y, 0xFFFFFF);
+    }
+
+    private static String fit(FontRenderer font, String text, int maxWidth) {
+        if (maxWidth <= 0 || text == null || text.isEmpty()) {
+            return "";
+        }
+        if (font.func_78256_a(text) <= maxWidth) {
+            return text;
+        }
+
+        String suffix = "...";
+        int suffixWidth = font.func_78256_a(suffix);
+        int end = text.length();
+        while (end > 0 && font.func_78256_a(text.substring(0, end)) + suffixWidth > maxWidth) {
+            end--;
+        }
+        return end == 0 ? "" : text.substring(0, end) + suffix;
+    }
+
+    private static boolean overlaps(int leftA, int rightA, int leftB, int rightB) {
+        return leftA < rightB && leftB < rightA;
+    }
+}

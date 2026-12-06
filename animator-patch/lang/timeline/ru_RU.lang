@@ -1,0 +1,5 @@
+blockbuster.timeline.animator.readout=Такт %1$d | %2$s с (%3$d кадров)
+blockbuster.timeline.animator.key=Ключ
+blockbuster.timeline.animator.transition=Переход
+blockbuster.timeline.animator.help=K — ключ | полоса — переход | Ctrl+Z отмена | Ctrl+Y повтор
+blockbuster.timeline.animator.help_compact=K ключ | полоса переход | Ctrl+Z/Y отмена/повтор
