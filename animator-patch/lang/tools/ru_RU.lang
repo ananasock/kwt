@@ -1,0 +1,7 @@
+blockbuster.animator.tools.title=Инструменты аниматора: история и слои
+blockbuster.animator.tools.undo=Отменить правку (Ctrl+Z)
+blockbuster.animator.tools.redo=Повторить правку (Ctrl+Y)
+blockbuster.animator.tools.start=Слой: отметить начало фрагмента
+blockbuster.animator.tools.end=Слой: скопировать до текущего тика
+blockbuster.animator.tools.apply=Слой: наложить на выбранную часть тела
+blockbuster.animator.tools.cancel=Отменить наложение слоя
