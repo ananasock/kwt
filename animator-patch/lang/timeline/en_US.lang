@@ -1,0 +1,5 @@
+blockbuster.timeline.animator.readout=Playhead: tick %1$d | %2$s s (%3$d frames)
+blockbuster.timeline.animator.key=Keyframe
+blockbuster.timeline.animator.transition=Transition
+blockbuster.timeline.animator.help=K %1$s | bar %2$s | Ctrl+Z undo | Ctrl+Y redo
+blockbuster.timeline.animator.help_compact=K %1$s | bar %2$s | Ctrl+Z/Y undo/redo
