@@ -1,0 +1,19 @@
+# SHA-256  local name  source URL (build only; never bundled)
+42ad9fb7d7ac95101a6203fe10c84d7e21fe3ea06fa05b145c4e21b34c9ccaee  SpecialSource-1.11.5-shaded.jar  https://repo.maven.apache.org/maven2/net/md-5/SpecialSource/1.11.5/SpecialSource-1.11.5-shaded.jar
+8cadd43ac5eb6d09de05faecca38b917a040bb9139c7edeb4cc81c740b713281  asm-9.7.1.jar  https://repo.maven.apache.org/maven2/org/ow2/asm/asm/9.7.1/asm-9.7.1.jar
+9929881f59eb6b840e86d54570c77b59ce721d104e6dfd7a40978991c2d3b41f  asm-tree-9.7.1.jar  https://repo.maven.apache.org/maven2/org/ow2/asm/asm-tree/9.7.1/asm-tree-9.7.1.jar
+c8a095123be93c59d4ac29e4a0616495b3d479ac65913cb719a81ee583e9dfcd  authlib-1.5.25.jar  https://libraries.minecraft.net/com/mojang/authlib/1.5.25/authlib-1.5.25.jar
+a10418348d234968600ccb1d988efcbbd08716e1d96936ccc1880e7d22513474  commons-io-2.5.jar  https://libraries.minecraft.net/commons-io/commons-io/2.5/commons-io-2.5.jar
+8ac96fc686512d777fca85e144f196cd7cfe0c0aec23127229497d1a38ff651c  commons-lang3-3.5.jar  https://libraries.minecraft.net/org/apache/commons/commons-lang3/3.5/commons-lang3-3.5.jar
+cd3fbf85d7ca744507fd6a37a41b90122d43e616a4f8962332b1b658655e8a64  forge.jar  https://maven.minecraftforge.net/net/minecraftforge/forge/1.12.2-14.23.5.2860/forge-1.12.2-14.23.5.2860-universal.jar
+c6221763bd79c4f1c3dc7f750b5f29a0bb38b367b81314c4f71896e340c40825  gson-2.8.0.jar  https://libraries.minecraft.net/com/google/code/gson/gson/2.8.0/gson-2.8.0.jar
+972139718abc8a4893fa78cba8cf7b2c903f35c97aaf44fa3031b0669948b480  guava-21.0.jar  https://libraries.minecraft.net/com/google/guava/guava/21.0/guava-21.0.jar
+1205ab764b1326f7d96d99baa4a4e12614599bf3d735790947748ee116511fa2  log4j-api-2.8.1.jar  https://libraries.minecraft.net/org/apache/logging/log4j/log4j-api/2.8.1/log4j-api-2.8.1.jar
+815a73e20e90a413662eefe8594414684df3d5723edcd76070e1a5aee864616e  log4j-core-2.8.1.jar  https://libraries.minecraft.net/org/apache/logging/log4j/log4j-core/2.8.1/log4j-core-2.8.1.jar
+833e721817f70d1445eec13d8ce5a86e12af70efac5014356302e2bbc68b3fe2  lwjgl-2.9.4-nightly-20150209.jar  https://libraries.minecraft.net/org/lwjgl/lwjgl/lwjgl/2.9.4-nightly-20150209/lwjgl-2.9.4-nightly-20150209.jar
+55acd32583b01851aa58fd551743ddf71e3b6f7c0dec1503bf7799e0951ef1a3  mclib-2.4.3-1.12.2.jar  https://github.com/mchorse/mclib/releases/download/2.4.3/mclib-2.4.3-1.12.2.jar
+bea27218818448851594889bf7d984df614ffc698bbe41599dd6237d627e3782  mcp-1.12.2-srg.zip  https://maven.minecraftforge.net/de/oceanlabs/mcp/mcp/1.12.2/mcp-1.12.2-srg.zip
+c12987321d7cc9cead972e632576fd732606caa522d0c60fd5e8853494e57550  metamorph-1.4-1.12.2.jar  https://github.com/mchorse/metamorph/releases/download/1.4/metamorph-1.4-1.12.2.jar
+8ada07da5ee77dad3527bd7278fbd05ee1fc8a597813b216a871a2d7d64cc64f  minecraft-client.jar  https://piston-data.mojang.com/v1/objects/0f275bc1547d01fa5f56ba34bdc87d981ee12daf/client.jar
+fd5ad66cdd0a496d281b26c699f4511da7c3f95083659ebb7bae22dab876581a  netty-all-4.1.9.Final.jar  https://libraries.minecraft.net/io/netty/netty-all/4.1.9.Final/netty-all-4.1.9.Final.jar
+09adf7955baa6bddf57a4bdbf9a91cf690261314969b59a18085ece1e05eccf9  vecmath-1.5.2.jar  https://libraries.minecraft.net/java3d/vecmath/1.5.2/vecmath-1.5.2.jar
