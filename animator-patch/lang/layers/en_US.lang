@@ -1,0 +1,15 @@
+blockbuster.layers.help=Animator layers: select a limb, then use More > Layer start/end/apply or press Ctrl+Shift+L at the source start, source end, and destination start. The same-length bake changes only that limb; choose another recording before the destination if needed. Escape cancels.
+blockbuster.layers.source_start=Layer source starts at tick %1$d for limb '%2$s'. Move to the source's last tick and press Ctrl+Shift+L.
+blockbuster.layers.source_ready=Captured %1$d source ticks for limb '%2$s' from %3$s. Select a compatible destination recording and start tick, then press Ctrl+Shift+L.
+blockbuster.layers.applied=Layer baked for limb '%1$s' on ticks %2$d–%3$d. Ctrl+Z undoes the whole bake.
+blockbuster.layers.cancelled=Layer selection cancelled.
+blockbuster.layers.invalid_record=Layer unavailable: select a recording and a valid timeline tick first.
+blockbuster.layers.pause_first=Pause Animator playback before marking or applying a layer.
+blockbuster.layers.select_limb=Layer unavailable: select a limb in the Animator list first.
+blockbuster.layers.return_to_source=Finish the source range in the same recording where it started; no recording was changed.
+blockbuster.layers.invalid_range=Invalid source range. Choose an end tick at or after the start; the maximum is 1200 frames.
+blockbuster.layers.no_preview=Layer unavailable: the Animator preview has no actor to evaluate.
+blockbuster.layers.source_unsupported=Source range needs compatible custom-model MorphActions and the selected limb at every tick. No changes made.
+blockbuster.layers.destination_too_short=Destination needs %1$d free ticks inside the recording. No changes made.
+blockbuster.layers.destination_unsupported=Destination needs the same custom model and limb throughout the range. No changes made.
+blockbuster.layers.write_failed=Could not add the layer actions. The recording was not confirmed as changed.
