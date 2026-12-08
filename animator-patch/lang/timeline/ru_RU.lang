@@ -1,0 +1,10 @@
+blockbuster.timeline.editor.title=Шкала
+blockbuster.timeline.editor.time=Секунды
+blockbuster.timeline.editor.poses=Ключи позы
+blockbuster.timeline.editor.transitions=Переходы
+blockbuster.timeline.editor.events=Действия
+blockbuster.timeline.editor.fit=Вся
+blockbuster.timeline.editor.tick=Такт %1$s / %2$s
+blockbuster.timeline.editor.empty=Нет ключей позы
+blockbuster.timeline.editor.blends=Переходы
+blockbuster.timeline.editor.keys=Ключи
