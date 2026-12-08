@@ -1,0 +1,10 @@
+blockbuster.timeline.editor.title=Timeline
+blockbuster.timeline.editor.time=Seconds
+blockbuster.timeline.editor.poses=Pose keys
+blockbuster.timeline.editor.transitions=Transitions
+blockbuster.timeline.editor.events=Actions
+blockbuster.timeline.editor.fit=Fit
+blockbuster.timeline.editor.tick=Tick %1$s / %2$s
+blockbuster.timeline.editor.empty=No pose keys
+blockbuster.timeline.editor.blends=Blends
+blockbuster.timeline.editor.keys=Keys
